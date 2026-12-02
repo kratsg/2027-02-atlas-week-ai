@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session replays — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on claude-session-replays for the ATLAS Week AI session.
+  Sources: ~/claude-session-replays README, CONTRIBUTING.md, skills/session-replay/SKILL.md and
+  references/redaction.md, stories/*/story.json; screenshots of the live site taken 2026-12-01.
+  See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="replays" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>Session replays: real agent sessions on the analysis facility, <span class="accent">shared as pages you can scroll</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="frame"><img src="images/replay-zee-header.png" alt="Replay page: Z to ee in one prompt on the ATLAS AF"></div>
+      <p class="frame-cap">Each replay opens with how to reproduce it: the model, effort, client, and the setup commands.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>See exactly what the agent did</h3>
+        <p>The prompt types out, every tool call opens to show what went in and what came back, and long waits on compute fast-forward.</p>
+      </div>
+      <div class="feat">
+        <h3>With the expert's commentary</h3>
+        <p>Cards beside the timeline explain each step: why that tool, what went wrong, what to copy.</p>
+      </div>
+      <div class="feat">
+        <h3>For teaching and for the record</h3>
+        <p>Newcomers learn how an agent uses facility tools; the session stays reproducible.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://kratsg.github.io/claude-session-replays/">kratsg.github.io/claude-session-replays</a></div>
+  <aside class="notes">
+    Session replays turn a real Claude Code session into a page you scroll through: the prompt,
+    every tool call with its input and output, and my commentary next to it. They're for showing
+    people what an agent actually did on the facility, step by step, and keeping a record of it.
+  </aside>
+</section>
+
+<section id="stories" class="lightning">
+  <h2>Two replays from the UChicago AF, <span class="accent">through one MCP endpoint</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="feat" style="padding-bottom:6px;">
+        <h3>Z &rarr; ee in one prompt</h3>
+        <p>Headless, Sonnet. Finds a Run 3 sample, streams it from the facility cache, fits the Z peak in a notebook, in under four minutes.</p>
+        <div class="stats-row">
+          <div class="stat"><div class="num">5</div><div class="label">services</div></div>
+          <div class="stat"><div class="num">91.01</div><div class="label">&plusmn; 0.08 GeV</div></div>
+          <div class="stat"><div class="num">10k</div><div class="label">events read</div></div>
+        </div>
+      </div>
+      <div class="feat" style="padding-bottom:6px;">
+        <h3>TTree &rarr; RNTuple</h3>
+        <p>Interactive, Opus. Converts 32 GB of analysis ntuples with HTCondor jobs; the job waits fast-forward.</p>
+        <div class="stats-row">
+          <div class="stat"><div class="num">32.4&rarr;9.2</div><div class="label">GB</div></div>
+          <div class="stat"><div class="num">23/23</div><div class="label">files validated</div></div>
+          <div class="stat"><div class="num">203</div><div class="label">events</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="frame"><img src="images/replay-zee-notebook.png" alt="Replay timeline of notebook tool calls with a commentary card"></div>
+      <p class="frame-cap">Chapter 5 of the Z &rarr; ee replay: notebook tool calls on the left, commentary on the right.</p>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; both recorded 2026-11-15 &middot; code MIT, replays CC BY 4.0</div>
+  <aside class="notes">
+    There are two public replays so far. One is a single prompt that ends with a fitted Z peak in
+    a notebook in under four minutes. The other is an interactive session converting 32 GB of
+    ntuples to RNTuple on HTCondor, with every file validated.
+  </aside>
+</section>
+
+<section id="make" class="lightning">
+  <h2>Make your own: <span class="accent">a skill does the work, a human checks privacy</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <ul class="steps">
+        <li><span class="n">1</span><span><strong>Capture:</strong> <code>/replay-start</code> &hellip; <code>/replay-stop</code>, a headless run, or a finished session</span></li>
+        <li><span class="n">2</span><span><strong>Scope and redact:</strong> credentials masked at every level; emails, home paths, IPs and tokens by default</span></li>
+        <li><span class="n">3</span><span><strong>Comment:</strong> commentary is checked against the recorded events</span></li>
+        <li><span class="n">4</span><span><strong>Build and publish,</strong> only when you say so</span></li>
+      </ul>
+      <div class="feat hero" style="margin-top:6px;">
+        <h3>Words belong to their authors</h3>
+        <p>Text may be dropped, abridged or redacted, never reworded. A leak scan blocks publishing until every hit is read.</p>
+      </div>
+    </div>
+    <div>
+      <div class="term"><span class="p">&rsaquo;</span> /plugin marketplace add \
+    kratsg/claude-session-replays
+<span class="p">&rsaquo;</span> /plugin install \
+    session-replay@claude-session-replays</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>Player v1.0.0: plain JavaScript, opens straight from disk</li>
+          <li>The <code>session-replay</code> skill, with tests and evals</li>
+          <li>Wanted: your sessions, especially ones where the agent got it wrong</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>kratsg.github.io/claude-session-replays</strong> &middot; github.com/kratsg/claude-session-replays</div>
+  <div class="footnote">Giordon Stark (University of Chicago)</div>
+  <aside class="notes">
+    Making one is a skill: mark the span of your session, it extracts and redacts it, helps you
+    write the commentary and builds the page. Credentials are always masked, nothing gets
+    reworded, and nothing is published until a person has checked it. I'd like more of these,
+    especially sessions where the agent got it wrong.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>

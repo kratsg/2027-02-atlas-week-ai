@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USATLAS marketplace — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on the USATLAS marketplace for the ATLAS Week AI session.
+  Sources: ~/marketplace (v0.2.2) README, CLAUDE.md, .claude-plugin/marketplace.json,
+  plugins/*/, pixi.toml check-skills chain, .codex/INSTALL.md. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="marketplace" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>The USATLAS marketplace: installable skills that teach an agent <span class="accent">ATLAS, and how our facilities work</span></h2>
+  <div class="lt-grid">
+    <div>
+      <table>
+        <tr><th>Plugin</th><th>What it knows</th><th>Skills</th></tr>
+        <tr><td><code>atlas</code></td><td>Rucio, AMI, PanDA, Open Data; pyhf, cabinetry, TRExFitter, HistFitter; TopCPToolkit, FastFrames, ServiceX; Scikit-HEP; setupATLAS</td><td>43 + 5 subagents</td></tr>
+        <tr><td><code>af-uchicago</code></td><td>HTCondor, Jupyter, XCache, Rucio, ServiceX, Coffea Casa, Triton; <strong>connects the AF MCP gateway</strong></td><td>1 + MCP</td></tr>
+        <tr><td><code>af-bnl</code></td><td>Moving local ROOT files to BNL LOCALGROUPDISK via Rucio</td><td>1</td></tr>
+        <tr><td><code>hep-python-tools</code></td><td>Typer CLIs, PEP 723 scripts, packaging, testing</td><td>6</td></tr>
+      </table>
+      <p class="frame-cap">51 skills and 5 subagents (analysis architect, coder, data explorer, docs expert, stats expert).</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>MCP is the hands, skills are the expertise</h3>
+        <p>A skill is versioned markdown the agent loads when the task needs it: how our batch queues, storage and software actually work.</p>
+      </div>
+      <div class="feat">
+        <h3>One install per facility</h3>
+        <p><code>af-uchicago</code> brings the facility know-how and the MCP gateway (Rucio, AMI, HTCondor, Jupyter, files) under your own credentials.</p>
+      </div>
+      <div class="feat">
+        <h3>Not tied to one agent</h3>
+        <p>Claude Code and Cursor manifests for every plugin; Codex picks up the same skills.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/usatlas/marketplace">github.com/usatlas/marketplace</a></div>
+  <aside class="notes">
+    The USATLAS marketplace is a set of plugins that give an agent ATLAS knowledge as skills:
+    the analysis stack, statistics tools, and how the UChicago and BNL facilities work. If the MCP
+    servers are the agent's hands, skills are its expertise, and they're the cheap half: versioned
+    markdown we can review like code. Installing the UChicago plugin also connects the gateway.
+  </aside>
+</section>
+
+<section id="install" class="lightning">
+  <h2>Install once; <span class="accent">the agent loads a skill when the task needs it</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="term"><span class="p"># Claude Code</span>
+<span class="p">&rsaquo;</span> /plugin marketplace add usatlas/marketplace
+<span class="p">&rsaquo;</span> /plugin install atlas@usatlas-marketplace
+<span class="p">&rsaquo;</span> /plugin install af-uchicago@usatlas-marketplace
+
+<span class="p"># Codex: clone, then link the skills</span>
+<span class="p">$</span> ln -s ~/usatlas-marketplace/plugins/atlas/skills \
+    ~/.agents/skills/atlas</div>
+    </div>
+    <div>
+      <p class="frame-cap" style="margin-top:0;">A skill's front matter is all the agent sees until it needs the skill:</p>
+      <pre><code>---
+name: pyhf
+description: &gt;-
+  Use when you need HistFactory statistical
+  modeling, profile-likelihood fits, CLs limits,
+  or workspace manipulation in Python.
+---</code></pre>
+      <div class="feat teal">
+        <h3>Example: BNL storage migration</h3>
+        <p>The <code>af-bnl</code> skill walks an agent through moving a directory of ROOT files to LOCALGROUPDISK, then builds a symlink farm for proxy-free reads on SDCC.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; plugin <code>plugins/atlas/skills/pyhf/SKILL.md</code></div>
+  <aside class="notes">
+    Installing is two commands. After that the agent only sees each skill's one-line description
+    and loads the full skill when your task matches, like pyhf when you ask for a limit, or the
+    BNL skill when you want to move files to LOCALGROUPDISK.
+  </aside>
+</section>
+
+<section id="contribute" class="lightning">
+  <h2>Add your group's know-how: <span class="accent">one markdown file, one pull request</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat hero">
+        <h3>Drop in a SKILL.md</h3>
+        <p><code>plugins/&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code> is discovered automatically; no manifest edit.</p>
+      </div>
+      <div class="feat">
+        <h3>Checked in CI</h3>
+        <p>Section order, the agentskills.io spec, no unlinked references, README tables regenerated, on every PR.</p>
+      </div>
+      <div class="feat">
+        <h3>House rules</h3>
+        <p>Descriptions start with "Use when"; about 150&ndash;250 lines with depth in <code>references/</code>; every skill says energies are in MeV.</p>
+      </div>
+    </div>
+    <div>
+      <div class="status-col">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.2.2; each plugin versioned on its own</li>
+          <li>Some <code>atlas</code> content adapted from the IRIS-HEP marketplace (BSD-3)</li>
+          <li>Open question: one shared marketplace or forks per group, and how to <em>link</em> skills rather than copy them (usatlas/marketplace#60)</li>
+        </ul>
+      </div>
+      <div class="term" style="margin-top:14px;"><span class="p">$</span> pixi run check-skills   <span class="p"># what CI runs</span></div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/usatlas/marketplace</strong> &middot; issues and PRs welcome, especially from other facilities and analysis groups</div>
+  <div class="footnote">Giordon Stark (University of Chicago)</div>
+  <aside class="notes">
+    Contributing is one markdown file in the right folder and a pull request. CI checks it against
+    the skills spec. We'd especially like skills from other facilities and groups, and we have an
+    open question on how to share skills across marketplaces without copying them.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
