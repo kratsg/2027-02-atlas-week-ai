@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ami-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on ami-mcp for the ATLAS Week AI session.
+  Sources: ~/ami-mcp (v0.4.0) README, CLAUDE.md, src/ami_mcp/{policy,resources}.py,
+  tools/execute.py; ~/2026-10-19-cern-kbna/mcp-design-talk.md section 4.2. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="ami" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>ami-mcp: AMI and the PMG cross-section database for agents, <span class="accent">one query tool plus the query language</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="dg" style="margin-bottom:14px;">
+        <div class="row">
+          <div class="node slate">Your agent</div>
+          <div class="flow-arrow" style="font-size:16pt;">&rarr;</div>
+          <div class="node fill">ami-mcp<span class="sub">13 read-only tools</span></div>
+          <div class="flow-arrow" style="font-size:16pt;">&rarr;</div>
+          <div class="node">AMI<span class="sub">via pyAMI</span></div>
+        </div>
+        <div class="row">
+          <div class="node teal">PMG cross-section DB<span class="sub">read from CVMFS</span></div>
+        </div>
+      </div>
+      <div class="term"><span class="u">&rsaquo; What are the cross-section and filter
+  efficiency for DSID 700320?</span>
+
+<span class="call">&#9679; ami_lookup_xsec</span>
+<span class="call">&#9679; ami_execute</span>  <span class="p">AMIGetDatasetInfo</span>
+<span class="p">      -logicalDatasetName="mc20_13TeV.700320.Sh_2211_Zee..."</span></div>
+      <p class="frame-cap">Example prompt from the README; the command string is the one in the tool's own docstring.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Find, inspect, validate samples</h3>
+        <p>Dataset info and provenance, AMI tags (including chains like <code>e8351_s3681_r13144</code>), PMG hashtags, cross-sections and filter efficiencies, and a check of samples against the cross-section DB.</p>
+      </div>
+      <div class="feat">
+        <h3>One power tool, not hundreds of wrappers</h3>
+        <p>The AMI query language and ATLAS naming ship as MCP resources. The model reads them and writes its own AMI commands for <code>ami_execute</code>.</p>
+      </div>
+      <div class="feat">
+        <h3>Bounded</h3>
+        <p>An allowlist of AMI command verbs; deployments can add to it, never go below it. AMI's own permissions still apply.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/kratsg/ami-mcp">github.com/kratsg/ami-mcp</a></div>
+  <aside class="notes">
+    ami-mcp gives an agent AMI and the PMG cross-section database. Instead of wrapping every AMI
+    command, there's one power tool and the query language ships as resources, so the model writes
+    its own queries. An allowlist bounds which commands it can run. Everything is read-only.
+  </aside>
+</section>
+
+<section id="lessons" class="lightning">
+  <h2>What building it taught us: <span class="accent">the model copies your docs exactly</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="feat hero">
+        <h3>Examples in docstrings are code</h3>
+        <p>The model copies them exactly. Four same-day fixes were all wrong syntax in examples. If the docs are wrong, every query is wrong.</p>
+      </div>
+      <div class="feat">
+        <h3>Less output, better answers</h3>
+        <p>Dataset info went from 100+ fields to a 15-field allowlist, and a 14-column provenance table became Level | Tags.</p>
+      </div>
+      <div class="feat">
+        <h3>Warn, don't refuse</h3>
+        <p>A wrong dataset type gets a warning naming the fix, and the call carries on.</p>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Group</th><th>Tools</th></tr>
+        <tr><td>AMI queries</td><td><code>execute</code>, dataset info (single &amp; batch), provenance, list datasets, list fields</td></tr>
+        <tr><td>PMG hashtags</td><td>search by hashtags, hashtags of a dataset</td></tr>
+        <tr><td>Physics metadata</td><td>physics params (nb&rarr;pb), AMI tag</td></tr>
+        <tr><td>Cross-sections</td><td>list DBs, look up</td></tr>
+        <tr><td>Validation</td><td>validate a sample</td></tr>
+      </table>
+      <p class="frame-cap">13 tools, all <code>read_only_hint=True</code>, all prefixed <code>ami_</code>.</p>
+      <div class="band" style="margin-top:12px;">The tools took two days. <strong>Transports, identity, Helm and CI took the rest.</strong></div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; docs: <a href="https://ami-mcp.readthedocs.io/">ami-mcp.readthedocs.io</a></div>
+  <aside class="notes">
+    Building it taught us a few things. The model copies documentation examples exactly, so a
+    typo in a docstring becomes a broken query every time. Cutting the output down made the
+    answers better. And the tool surface was the quick part; identity and deployment were most
+    of the work.
+  </aside>
+</section>
+
+<section id="run" class="lightning">
+  <h2>Run it with your own VOMS proxy, or use it on the UChicago AF <span class="accent">with a fresh proxy for every call</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>Local (stdio)</h3>
+        <p>Your own VOMS proxy and grid CAs; cross-sections from CVMFS.</p>
+      </div>
+      <div class="feat hero">
+        <h3>Behind the AF gateway</h3>
+        <p>Each call redeems the caller's VOMS proxy, uses it for one AMI call, then deletes it. The server holds no standing credential.</p>
+      </div>
+      <div class="feat">
+        <h3>Pairs with rucio-mcp</h3>
+        <p>AMI finds the sample and its cross-section; Rucio finds where it lives.</p>
+      </div>
+    </div>
+    <div>
+      <div class="term"><span class="p">$</span> pixi add ami-mcp       <span class="p"># or pip install</span>
+<span class="p">$</span> voms-proxy-init -voms atlas
+<span class="p">$</span> ami-mcp serve</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.4.0 on PyPI, Helm chart with a CVMFS example</li>
+          <li>In production behind the UChicago AF MCP gateway as <code>ami_*</code></li>
+          <li>Read-only, so the gateway lets the agent call it without asking first</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/kratsg/ami-mcp</strong> &middot; ami-mcp.readthedocs.io &middot; pypi.org/project/ami-mcp</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; ATLAS-only by design: AMI is ATLAS's metadata service</div>
+  <aside class="notes">
+    Locally it uses your own proxy. On the UChicago gateway each call gets a fresh proxy that's
+    deleted right after. It's read-only, so it's safe to let the agent call it freely, and it
+    pairs naturally with rucio-mcp.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>

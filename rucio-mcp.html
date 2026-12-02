@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rucio-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on rucio-mcp for the ATLAS Week AI session.
+  Sources: ~/rucio-mcp (v0.11.0) README, src/rucio_mcp/tools/{_helpers,rules}.py, presets.py;
+  ~/2026-10-19-cern-kbna/mcp-design-talk.md section 4.1. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="rucio" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>rucio-mcp: Rucio data management as tools <span class="accent">an agent can use with your own grid identity</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="term"><span class="u">&rsaquo; Which sites have mc20_13TeV.700320&hellip;DAOD_PHYS
+  and how complete is each replica? Make a rule
+  to a US Tier-1 disk for 30 days.</span>
+
+<span class="call">&#9679; rucio_list_dids</span>          <span class="p">find the container</span>
+<span class="call">&#9679; rucio_list_container_replicas</span>
+<span class="call">&#9679; rucio_list_rses</span>          <span class="p">resolve "US Tier-1 disk"</span>
+<span class="p">  Before I create it: rule on &lt;DID&gt; to &lt;RSE&gt;,
+  1 copy, lifetime 30 days. Go ahead?</span>
+<span class="u">&rsaquo; yes</span>
+<span class="call">&#9679; rucio_add_rule</span>
+<span class="ok">&check; rule created; rucio_get_replication_rule to follow it</span></div>
+      <p class="frame-cap">Illustrative session; the confirm-before-write step is the gateway's policy for rule add/update/delete.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>45 tools, 38 read and 7 write</h3>
+        <p>DIDs, replicas, RSEs, quotas, transfers, subscriptions, locks, and the full replication-rule lifecycle. No upload, download or admin.</p>
+      </div>
+      <div class="feat">
+        <h3>ATLAS conventions are in the tools</h3>
+        <p>Scopes, AMI tags and DID structure are in the tool descriptions, so you don't explain them in every prompt.</p>
+      </div>
+      <div class="feat">
+        <h3>Writes are guarded</h3>
+        <p>Write tools are annotated as such, delete as destructive. <code>--read-only</code> turns every rule write off.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/kratsg/rucio-mcp">github.com/kratsg/rucio-mcp</a></div>
+  <aside class="notes">
+    rucio-mcp puts Rucio in front of an agent: 45 tools, mostly reads, plus the replication-rule
+    lifecycle. ATLAS naming is built into the tool descriptions. Writes are marked, delete is
+    marked destructive, and on the UChicago gateway the agent has to confirm the DID and RSE with
+    you before it touches a rule.
+  </aside>
+</section>
+
+<section id="pedagogy" class="lightning">
+  <h2>Written for the model: <span class="accent">every answer says what to do next</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="term"><span class="p">Showing 50 results (offset=0). Pass `offset=50` to see more.</span>
+
+<span class="u">**Next steps:**</span>
+- Use `rucio_list_dataset_replicas &lt;scope:name&gt;`
+  to find where it is stored
+
+<span class="call">Error: Data identifier not found</span>
+<span class="u">**Recovery:**</span> The DID does not exist in Rucio.
+Use `rucio_list_dids` with a wildcard pattern to
+search for it.
+
+<span class="call">Rule is STUCK.</span> Check if the destination RSE has
+capacity: `rucio_get_rse_usage &lt;rse&gt;`</div>
+      <p class="frame-cap">Footers, hints and recovery text from <code>tools/_helpers.py</code> and <code>tools/rules.py</code>.</p>
+    </div>
+    <div>
+      <div class="feat">
+        <h3>Pagination that says how to continue</h3>
+        <p>Results stream page by page. Listing a 500k-file container no longer downloads all of it to show 100 rows (fixed by an outside contributor).</p>
+      </div>
+      <div class="feat">
+        <h3>Errors name the tool that fixes them</h3>
+        <p>Not found, quota, access denied, bad proxy and network errors each come with a recovery hint. The same categories feed a Prometheus metric and a Grafana dashboard.</p>
+      </div>
+      <div class="feat">
+        <h3>Structured results too</h3>
+        <p>Each tool also returns typed, structured content for clients that use it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; docs: <a href="https://rucio-mcp.readthedocs.io/">rucio-mcp.readthedocs.io</a></div>
+  <aside class="notes">
+    Most of the work wasn't the Rucio calls, it was the text that comes back. Every listing tells
+    the model how to get the next page, every error says which tool fixes it, and a stuck rule
+    points at the RSE. That's what keeps an agent from guessing.
+  </aside>
+</section>
+
+<section id="run" class="lightning">
+  <h2>Run it on your laptop, or as a shared service where <span class="accent">each call uses the caller's own credential</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>Local (stdio)</h3>
+        <p>Your own proxy or token: <code>x509</code>, <code>oidc</code>, <code>userpass</code>, <code>gss</code>.</p>
+      </div>
+      <div class="feat">
+        <h3>HTTP with OIDC</h3>
+        <p>One server for many users, one path per Rucio instance.</p>
+      </div>
+      <div class="feat hero">
+        <h3>Behind the AF gateway</h3>
+        <p>Each call redeems the caller's own VOMS proxy and deletes it after use. The server holds no Rucio credential.</p>
+      </div>
+      <p class="frame-cap" style="margin-top:8px;">Presets for <code>atlas</code>, <code>cms</code>, <code>dune</code>, <code>escape</code>; name each server (<code>rucio-atlas</code>) to use several.</p>
+    </div>
+    <div>
+      <div class="term"><span class="p">$</span> pixi add rucio-mcp      <span class="p"># or pip / conda-forge</span>
+<span class="p">$</span> voms-proxy-init -voms atlas
+<span class="p">$</span> rucio-mcp serve --site atlas --auth-type x509</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.11.0 on PyPI and conda-forge, Helm chart with a Grafana dashboard</li>
+          <li>In production behind the UChicago AF MCP gateway</li>
+          <li>The first of our MCP servers, and the template for the others</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/kratsg/rucio-mcp</strong> &middot; rucio-mcp.readthedocs.io &middot; pypi.org/project/rucio-mcp</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; usable with any Rucio instance, not only ATLAS</div>
+  <aside class="notes">
+    You can run it locally with your own proxy, or as a shared HTTP service. Behind our gateway it
+    gets your VOMS proxy for each call and deletes it right after. It's on PyPI and conda-forge,
+    and it works with other experiments' Rucio instances too.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
