@@ -1,6 +1,6 @@
 name: Deploy slides to GitHub Pages
 
-# Publishes the landing page (index.html), the seven decks (*.html) + styles.css + images/
+# Publishes the landing page (index.html), the decks (*.html) + styles.css + images/
 # to GitHub Pages on every push to main, and exports a PDF per deck (best-effort).
 #
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
@@ -29,6 +29,7 @@ env:
   DECKS: >-
     af-mcp-platform rucio-mcp ami-mcp af-jupyterhub-mcp
     af-filesystem-mcp marketplace claude-session-replays
+    zee-one-prompt hmbs-2024-66-rivet
 
 jobs:
   build:

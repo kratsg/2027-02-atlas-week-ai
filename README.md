@@ -1,8 +1,8 @@
 # Agentic tools at the UChicago ATLAS Analysis Facility: ATLAS Week AI contributions
 
-Seven 1-minute contributions (at most three slides each) by Giordon Stark (University of
+Nine 1-minute contributions (at most three slides each) by Giordon Stark (University of
 Chicago) for the **ATLAS Week AI/ML session, February 2027**, under "AI/ML common tools /
-infrastructure — Agentic tools".
+infrastructure — Agentic tools" (the first seven) and "AI/ML in analysis" (the last two).
 
 **▶ View the decks:** https://kratsg.github.io/2027-02-atlas-week-ai/
 
@@ -15,6 +15,8 @@ infrastructure — Agentic tools".
 | [`af-filesystem-mcp.html`](af-filesystem-mcp.html) | Read-only access to your own files |
 | [`marketplace.html`](marketplace.html) | The USATLAS skills marketplace |
 | [`claude-session-replays.html`](claude-session-replays.html) | Recorded agent sessions as scrollable pages |
+| [`zee-one-prompt.html`](zee-one-prompt.html) | *AI/ML in analysis:* Z→ee tutorial notebook from one prompt |
+| [`hmbs-2024-66-rivet.html`](hmbs-2024-66-rivet.html) | *AI/ML in analysis:* an agent team writes a Rivet routine for HMBS-2024-66 |
 
 Titles and abstracts for submission: [`title-abstract.md`](title-abstract.md).
 
@@ -26,7 +28,7 @@ Titles and abstracts for submission: [`title-abstract.md`](title-abstract.md).
 | `index.html` | Landing page listing the decks |
 | `styles.css` | UChicago-maroon theme shared by all decks (CSS variables, `pt` font sizing) |
 | `title-abstract.md` | Title and abstract for each contribution |
-| `images/` | Screenshots of the live portal and session-replay pages (taken 2026-12-01) |
+| `images/` | Screenshots of the live portal and session-replay pages (taken 2026-12-01), the Z→ee fit from the replayed run, and the HMBS cutflow-ratio plot |
 | `.agents/skills/` | The `revealjs` build skill used to author the decks |
 | `.github/workflows/deploy.yml` | Publishes to GitHub Pages on push to `main`, with a PDF per deck |
 

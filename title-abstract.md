@@ -1,8 +1,8 @@
 # Titles and abstracts
 
-*ATLAS Week, February 2027 · AI/ML session · "AI/ML common tools / infrastructure — Agentic
-tools" · seven 1-minute contributions, max three slides each · Giordon Stark (University of
-Chicago)*
+*ATLAS Week, February 2027 · AI/ML session · nine 1-minute contributions, max three slides
+each · Giordon Stark (University of Chicago). 1–7 go under "AI/ML common tools / infrastructure —
+Agentic tools"; 8–9 go under "AI/ML in analysis".*
 
 Each abstract is written to stand on its own. Numbers come from the repositories as of
 2026-12-01 (versions, tool counts) and from the live UChicago AF gateway's tool list.
@@ -102,3 +102,35 @@ the work: it captures the session, masks credentials and personal details, helps
 commentary and builds the page, and a leak scan blocks publishing until a person has checked
 every hit. Two replays from the UChicago AF are public: a Z→ee fit in a notebook from one
 prompt in under four minutes, and a 32 GB TTree-to-RNTuple conversion run on HTCondor.
+
+---
+
+# AI/ML in analysis
+
+## 8. Z→ee in one prompt: an agent builds and runs a tutorial notebook on the analysis facility in under four minutes
+
+Slides: [`zee-one-prompt.html`](zee-one-prompt.html) · 1m
+
+From a single prompt, Claude Code (Sonnet, run headless) built a tutorial notebook on the
+UChicago ATLAS Analysis Facility's JupyterHub that plots the Z→ee invariant mass from 10,000
+events of a Run 3 PHYSLITE sample. Through the facility's MCP gateway it started a notebook
+server, used AMI to choose the sample and its cross-section, searched ATLAS documentation for an
+electron selection to cite, used Rucio to find which version of the sample has a copy at the
+facility, streamed it through XCache with uproot, and fitted the peak at 91.01 ± 0.08 GeV. Every
+step is a saved notebook cell with an explanation, written for a new student. It took 3 minutes
+22 seconds, 45 gateway calls and $0.55 of model time. The full session is public as a replay,
+including the agent's own account of what helped and what got in its way.
+
+## 9. An agent team writes the missing Rivet routine for HMBS-2024-66 and checks it against the paper's cutflows
+
+Slides: [`hmbs-2024-66-rivet.html`](hmbs-2024-66-rivet.html) · 1m
+
+The Run 2 disappearing-track search (HMBS-2024-66) has no Rivet routine. We gave one prompt to
+a Claude Code lead agent, which ran a team of agents (documentation, samples, Rivet developer
+and an independent validator) on the UChicago ATLAS Analysis Facility through its MCP gateway.
+The team wrote the routine and ran it in about 2,100 HTCondor jobs, reading 1.1 million official
+EVNT events. The goal was to reproduce every signal-region cutflow row for three signal points
+within 10%, with no tuning to the target. After 3.6 days, 51 of 74 rows are within 10% and 58
+within 15%. Each remaining miss is documented. On the way, the team tried to sign off too early,
+and review between agents caught a real bug in its lifetime sampling. The result is a traceable
+first draft for analysis preservation, not yet ready to submit.

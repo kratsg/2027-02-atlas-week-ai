@@ -1,8 +1,8 @@
 # CLAUDE.md — working on this repo
 
-Seven **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
+Nine **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
 (University of Chicago) for the ATLAS Week AI/ML session, February 2027, "AI/ML common tools /
-infrastructure — Agentic tools". Public; auto-deploys to GitHub Pages
+infrastructure — Agentic tools" (decks 1–7) and "AI/ML in analysis" (decks 8–9). Public; auto-deploys to GitHub Pages
 (https://kratsg.github.io/2027-02-atlas-week-ai/). Read `README.md` for the overview and
 `title-abstract.md` for the submitted titles/abstracts.
 
@@ -23,6 +23,8 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 | `af-filesystem-mcp.html` | `fs` (security model), `use` (limits), `why` |
 | `marketplace.html` | `marketplace`, `install`, `contribute` |
 | `claude-session-replays.html` | `replays`, `stories`, `make` |
+| `zee-one-prompt.html` (analysis) | `zee` (prompt + fit), `chain` (services + cost), `candid` |
+| `hmbs-2024-66-rivet.html` (analysis) | `team`, `result` (cutflow ratio plot), `lessons` |
 
 `index.html` is the landing page (not a deck). If you add or rename a deck, update
 `index.html`, `README.md`, `title-abstract.md` and the `DECKS` list in `deploy.yml`.
@@ -32,7 +34,7 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - **Three slides maximum per deck.** No separate title slide: slide 1 carries the kicker
   (venue), the descriptive title and real content, like the session's other submissions.
 - Every slide ends with a byline footer: `Giordon Stark (University of Chicago) · <link>`.
-- Slide 1 kicker is `ATLAS Week · AI session · Agentic tools`. Slides 2–3 have **no kicker**
+- Slide 1 kicker is `ATLAS Week · AI session · Agentic tools` (or `· AI/ML in analysis` for decks 8–9). Slides 2–3 have **no kicker**
   (no filler kickers).
 - Layout components (in `styles.css`, "LIGHTNING CONTRIBUTIONS"): `.lt-grid`, `.feat`
   (`.hero`, `.teal`), `.term`, `.steps`, `.frame`, `.band`, `.status-col`, `.stats-row`, `.dg`.
@@ -43,6 +45,11 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
   the live gateway tool list. Known traps: af-jupyterhub-mcp is *not* the older
   af-jupyterlab-mcp in `mcp-design-talk.md`; af-filesystem-mcp reads default to 64 KiB (not
   1 MiB); ami-mcp has 13 tools (not 11); the repo docs never mention CILogon.
+- Z→ee: use the 2026-11-15 replayed run (`~/mcp-demo/zee/capture/stream.jsonl`: Gaussian fit
+  91.01 ± 0.08 GeV, 3 min 22 s, 45 calls, $0.55). The gist's notebook is an earlier run
+  (Voigt fit 90.97 GeV); don't mix the two.
+- HMBS-2024-66: this repo is public, so no internal-note content, names, usernames or internal
+  URLs. af_usage totals are left out because their 7-day window began before the run.
 - Illustrative prompts are labelled as illustrative; tool names in them are real.
 - **Voice:** Giordon's, plain and direct. Prose uses commas/colons/periods, not em-dashes.
 - **No rhetorical counting**, no filler kickers, terse card text.
