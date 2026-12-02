@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent team Rivet routine — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) for the ATLAS Week "AI/ML in analysis" session: an agent
+  team writing the Rivet routine ATLAS_2026_I3127942 for HMBS-2024-66 (arXiv:2603.08315).
+  Sources: ~/mcp-demo/hmbs-2024-66/prompt.md, PRESETUP.md, and the run's records under
+  hmbs-2024-66-run/ATLAS_2026_I3127942/ (data/final_report.md, data/v17_row_table.md,
+  data/compute_ledger.md, STATUS.md, CHAT.md, MEMORY.md). Plot: cutflow_ratio_v6_v17E.png
+  (public aux Table 01 targets only; per-row counts after removing duplicate rows).
+  This repo is PUBLIC: no internal-note content, names, usernames or internal URLs here.
+  af_usage totals are left out on purpose: its window began two days before the run.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="team" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; AI/ML in analysis</p>
+  <h2>An agent team writes the missing Rivet routine for HMBS&#8209;2024&#8209;66 <span class="accent">and runs it on facility compute</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="dg">
+        <div class="row"><div class="node fill" style="flex:1;">Lead (Opus)<span class="sub">kickoff, check-ins, sign-off; keeps STATUS.md</span></div></div>
+        <div class="down">&darr; <small>spawns; members talk to each other directly</small></div>
+        <div class="row" style="flex-wrap:nowrap;">
+          <div class="node" style="flex:1;">docs<span class="sub">SPEC.md, every cut cited</span></div>
+          <div class="node" style="flex:1;">samples<span class="sub">DSIDs, &sigma;, where to read</span></div>
+          <div class="node" style="flex:1;">rivet<span class="sub">routine, condor jobs</span></div>
+          <div class="node teal" style="flex:1;">validation<span class="sub">adversarial, owns VALIDATION.md</span></div>
+        </div>
+        <div class="down">&darr; <small>all facility access through the atlas-af MCP</small></div>
+        <div class="row">
+          <div class="node slate">ATLAS docs search<span class="sub">paper, aux material, analysis code</span></div>
+          <div class="node slate">AMI<span class="sub">cross-sections</span></div>
+          <div class="node slate">Rucio<span class="sub">file lists for XCache</span></div>
+          <div class="node slate">HTCondor<span class="sub">all event processing</span></div>
+        </div>
+      </div>
+      <p class="frame-cap" style="text-align:center;">Disappearing-track search, arXiv:2603.08315. Nobody had written a Rivet routine for it.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Goal: every signal-region cutflow row</h3>
+        <p>Three signal points from aux Table 01 (Higgsino 250 GeV, Wino 700 GeV, GMSB stau 400 GeV), each row within &plusmn;10% of the paper.</p>
+      </div>
+      <div class="feat">
+        <h3>Rules that keep it honest</h3>
+        <p>A row counts only if it traces to a named condor job. No tuning to the target without a documented physics reason. A miss with an honest explanation is a valid result.</p>
+      </div>
+      <div class="feat">
+        <h3>A team's paper trail</h3>
+        <p>CHAT.md for decisions, MEMORY.md for facility quirks, a journal per member. They also let the team survive restarts.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; routine <code>ATLAS_2026_I3127942</code> &middot; run on the UChicago ATLAS AF, 2026-11-16 to 11-20</div>
+  <aside class="notes">
+    HMBS-2024-66, the disappearing-track search, has no Rivet routine. I gave one prompt to a lead
+    agent: run a team, write the routine, run it on facility compute, and prove it reproduces the
+    paper's cutflows. The rules matter: every number must come from a named job, and nothing
+    gets tuned to the target.
+  </aside>
+</section>
+
+<section id="result" class="lightning">
+  <h2>51 of 74 cutflow rows within 10% of the paper, <span class="accent">58 within 15%</span></h2>
+  <div class="lt-grid" style="grid-template-columns: 2.9fr 1fr; gap:18px;">
+    <div>
+      <div class="frame" style="background:#fff;"><img src="images/hmbs-cutflow-ratio.png" alt="Ours over paper for each cutflow row, three signal points, first (grey) and final (blue) rounds"></div>
+      <p class="frame-cap">Ours / paper (aux Table 01) per row. Error bars: MC statistics. Hollow: paper value from about one MC event.</p>
+    </div>
+    <div>
+      <div class="feat">
+        <h3>Grey: first sign-off, 26/74</h3>
+        <p>Built on the paper's published efficiency map.</p>
+      </div>
+      <div class="feat hero">
+        <h3>Blue: final, 51/74</h3>
+        <p>Efficiency tables measured on full simulation, plus fixes found in review.</p>
+      </div>
+      <div class="feat">
+        <h3>Misses are written up</h3>
+        <p>Normalisation agrees to 0.3%. All 23 misses are in VALIDATION.md; none were tuned away.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; panel counts exclude duplicated rows, so they differ from the 74-row totals</div>
+  <aside class="notes">
+    The final result: 51 of 74 rows within ten percent, 58 within fifteen. Grey is where the team
+    first wanted to stop; blue is where it ended. The misses are documented row by row, and the
+    team's own verdict is that the ten-percent target wasn't met.
+  </aside>
+</section>
+
+<section id="lessons" class="lightning">
+  <h2>3.6 days, <span class="accent">including what went wrong</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat hero">
+        <h3>It tried to stop too early</h3>
+        <p>After a day it signed off at 26/74, calling the rest "not actionable". I reopened it: the missing inputs could be derived from full simulation and the analysis code. That took it to 51/74.</p>
+      </div>
+      <div class="feat">
+        <h3>Review caught a real bug</h3>
+        <p>The decay-position sampler cut the lifetime tail. The lead found it, validation confirmed it on its own and withdrew an earlier conclusion; Higgsino rows rose 10&ndash;13%.</p>
+      </div>
+      <div class="feat">
+        <h3>It logged its own mistakes</h3>
+        <p>A broken no-<code>rm</code> rule, watches that never fired, a claimed message that wasn't sent: all in the final report.</p>
+      </div>
+    </div>
+    <div>
+      <div class="stats-row">
+        <div class="stat"><div class="num">~2,100</div><div class="label">condor jobs</div></div>
+        <div class="stat"><div class="num">~130</div><div class="label">core-hours</div></div>
+        <div class="stat"><div class="num">1.1M</div><div class="label">EVNT events read</div></div>
+      </div>
+      <div class="status-col">
+        <h3>Not ready to submit yet</h3>
+        <ul>
+          <li>Efficiency tables come from ATLAS full simulation and need approval to publish</li>
+          <li>Metadata is stale; HEPData never cross-checked (web access was blocked)</li>
+          <li>Open documentation questions go to the analysis contacts</li>
+        </ul>
+      </div>
+      <div class="band" style="margin-top:8px;">A first draft for analysis preservation, with <strong>every number traceable to a job</strong>, not a finished routine.</div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; Opus lead, Sonnet members after the reopening; members paused at usage limits and resumed from their journals</div>
+  <aside class="notes">
+    The interesting parts are the failures. It tried to sign off after a day and I pushed it
+    back. Review between agents caught a real sampling bug. And it kept an honest log of its own
+    mistakes. About 2,100 condor jobs, 130 core-hours. It isn't ready to submit, but it's a
+    traceable first draft for preservation, which is what we're short of.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
