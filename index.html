@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS Week AI Contributions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  :root { --maroon: #800000; --teal: #1F6F78; --text: #1A1A1A; --muted: #6B6B6B; --line: #D8D2CC; --bg: #FCFBF9; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, Helvetica, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 16px 60px; }
+  .kicker { color: var(--teal); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 13px; margin: 0; }
+  h1 { font-size: 30px; margin: 6px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 28px; line-height: 1.5; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li { border: 1px solid var(--line); border-left: 5px solid var(--maroon); border-radius: 10px; background: #fff; padding: 14px 18px; margin-bottom: 12px; }
+  li h2 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+  li a { color: var(--maroon); font-weight: 600; text-decoration: none; margin-right: 14px; font-size: 14px; }
+  li a:hover { text-decoration: underline; }
+  code { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--teal); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
+  footer a { color: var(--teal); }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h1>Agentic tools at the UChicago ATLAS Analysis Facility</h1>
+  <p class="lede">Seven 1-minute contributions, three slides each, by Giordon Stark (University of Chicago).
+    Titles and abstracts are in <a href="https://github.com/kratsg/2027-02-atlas-week-ai/blob/main/title-abstract.md">title-abstract.md</a>.</p>
+  <ol>
+    <li><h2>af-mcp-platform: one credential-brokering MCP gateway for an analysis facility, with a skill for building new MCP servers</h2>
+      <a href="af-mcp-platform.html">Slides</a><a href="af-mcp-platform.pdf">PDF</a></li>
+    <li><h2>rucio-mcp: Rucio data management as tools an agent can use with your own grid identity</h2>
+      <a href="rucio-mcp.html">Slides</a><a href="rucio-mcp.pdf">PDF</a></li>
+    <li><h2>ami-mcp: AMI metadata and PMG cross-sections for agents, through one query tool and the AMI query language</h2>
+      <a href="ami-mcp.html">Slides</a><a href="ami-mcp.pdf">PDF</a></li>
+    <li><h2>af-jupyterhub-mcp: an agent that starts your Jupyter server and works inside your notebook</h2>
+      <a href="af-jupyterhub-mcp.html">Slides</a><a href="af-jupyterhub-mcp.pdf">PDF</a></li>
+    <li><h2>af-filesystem-mcp: read-only agent access to your own files, with the kernel as the security boundary</h2>
+      <a href="af-filesystem-mcp.html">Slides</a><a href="af-filesystem-mcp.pdf">PDF</a></li>
+    <li><h2>The USATLAS marketplace: installable skills that teach an agent ATLAS software and how our analysis facilities work</h2>
+      <a href="marketplace.html">Slides</a><a href="marketplace.pdf">PDF</a></li>
+    <li><h2>Session replays: real agent sessions on the analysis facility, shared as scrollable pages with commentary</h2>
+      <a href="claude-session-replays.html">Slides</a><a href="claude-session-replays.pdf">PDF</a></li>
+  </ol>
+  <footer>Slides AI-assisted by Claude (Anthropic) &middot; <a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp">dev</a></footer>
+</main>
+</body>
+</html>
