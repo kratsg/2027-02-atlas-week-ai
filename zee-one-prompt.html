@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z→ee in one prompt — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) for the ATLAS Week "AI/ML in analysis" session: the
+  Z -> ee replay. Sources: ~/mcp-demo/zee/capture/stream.jsonl (the 2026-11-15 headless run
+  replayed at kratsg.github.io/claude-session-replays/2026-11-15-atlas-af-zee/): its final
+  report, result stats (229.5 s, 54 turns, $0.55) and the figure the notebook returned
+  (images/zee-fit.png). The prompt is the gist kratsg/1ad031f0969359466e0a3b864c3749b3.
+  The gist's own notebook is an earlier run (2026-11-12, Voigt fit 90.97 GeV): don't mix them.
+  The electron selection cited in the run comes from an internal note: not named here.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="zee" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; AI/ML in analysis</p>
+  <h2>Z&rarr;ee in one prompt: an agent builds and runs a tutorial notebook <span class="accent">on the analysis facility in under four minutes</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="term" style="font-size:11.5pt;"><span class="u">&rsaquo; Using the atlas-af MCP, build a tutorial notebook on the
+  facility's JupyterHub that plots the Z&rarr;ee invariant
+  mass from about 10,000 events of a Run 3 ATLAS MC sample.</span>
+<span class="p">  - Use AMI to pick a PHYSLITE sample and its cross-section,
+    and ATLAS OpenSearch for a documented electron selection.
+  - Let Rucio decide which version to read: a replica at MWT2.
+  - Stream it with uproot through the facility XCache.
+  - Write it for a new grad student, every step a saved cell.
+  - Plot 60&ndash;120 GeV with a fit to the peak.</span></div>
+      <p class="frame-cap">Prompt abridged; the full text is in the gist. Run headless with <code>claude -p</code>, Sonnet, only the <code>atlas-af</code> MCP allowed.</p>
+    </div>
+    <div>
+      <div class="frame" style="background:#fff;"><img src="images/zee-fit.png" alt="m_ee from 60 to 120 GeV with a Gaussian fit at 91.01 GeV"></div>
+      <p class="frame-cap">The figure as the notebook returned it to the agent. DSID 601189, 10,000 events, 3,640 in 60&ndash;120 GeV; fit &mu; = 91.01 &plusmn; 0.08 GeV.</p>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; replay: <a href="https://kratsg.github.io/claude-session-replays/2026-11-15-atlas-af-zee/">kratsg.github.io/claude-session-replays</a></div>
+  <aside class="notes">
+    One prompt to Claude Code: build a tutorial notebook on the facility that plots the Z peak
+    from a Run 3 sample. Under four minutes later there's a notebook on my JupyterHub server with
+    every step run and saved, and this plot. The whole session is public as a replay.
+  </aside>
+</section>
+
+<section id="chain" class="lightning">
+  <h2>Each facility service answered <span class="accent">one question in the chain</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <ul class="steps" style="--n:46px;">
+        <li><span class="n">JH</span><span><strong>JupyterHub:</strong> server up in about 10 s; notebook link posted first so I can watch it fill</span></li>
+        <li><span class="n">AMI</span><span><strong>AMI:</strong> 30 PHYSLITE Zee datasets in mc23; picks DSID 601189, &sigma; = 1998.8 pb</span></li>
+        <li><span class="n">AOS</span><span><strong>Docs search:</strong> an electron selection from an analysis note, cited in the notebook</span></li>
+        <li><span class="n">RUC</span><span><strong>Rucio:</strong> 70 containers; of the newest (p7461) it checked, only one tag pair has a copy at MWT2</span></li>
+        <li><span class="n">XC</span><span><strong>XCache:</strong> uproot streams the 345 MB file; first try, thanks to the replica check</span></li>
+        <li><span class="n">NB</span><span><strong>Notebook:</strong> select 2 opposite-charge electrons, fit, label, check the plot by eye</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="stats-row">
+        <div class="stat"><div class="num">3:22</div><div class="label">wall-clock</div></div>
+        <div class="stat"><div class="num">45</div><div class="label">gateway calls</div></div>
+        <div class="stat"><div class="num">$0.55</div><div class="label">model cost</div></div>
+      </div>
+      <table>
+        <tr><th>Service</th><th>Calls</th><th>Gateway tokens</th></tr>
+        <tr><td>JupyterHub</td><td>29</td><td>5,164</td></tr>
+        <tr><td>Rucio</td><td>11</td><td>4,339</td></tr>
+        <tr><td>AMI</td><td>3 (1 error)</td><td>3,561</td></tr>
+        <tr><td>Docs search</td><td>1</td><td>3,666</td></tr>
+      </table>
+      <p class="frame-cap">From the run's own report (<code>af_usage</code> before and after) and Claude Code's result record.</p>
+    </div>
+  </div>
+  <div class="band">Most AMI tags have <strong>no files in Rucio</strong>; one replica query at <code>site=MWT2</code> settled which one to read.</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; recorded 2026-11-15 on the UChicago ATLAS AF</div>
+  <aside class="notes">
+    Every service answered one question. AMI picked the sample and cross-section, docs search
+    found a selection to cite, and Rucio decided which version actually has a copy at our
+    facility, which is why streaming worked the first time. Three and a half minutes, 45 calls,
+    about fifty cents.
+  </aside>
+</section>
+
+<section id="candid" class="lightning">
+  <h2>What the agent said helped, <span class="accent">and what got in its way</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="feat hero">
+        <h3>Helped</h3>
+        <p>"The Rucio replica check at <code>site=MWT2</code> is what made the XCache stream work first time." The plot came back as an image, so it checked it by eye as well as numerically.</p>
+      </div>
+      <div class="feat">
+        <h3>Got in the way</h3>
+        <p>Loading every tool schema before use; one guessed argument name; Rucio replica listings carry full file paths, so scanning containers costs tokens; the facility docs pages aren't on the MCP.</p>
+      </div>
+      <div class="feat">
+        <h3>Its own caveats</h3>
+        <p>A loose-ID flag stood in for the note's ID; it says so in the notebook.</p>
+      </div>
+    </div>
+    <div>
+      <div class="status-col">
+        <h3>Why this matters for analysis</h3>
+        <ul>
+          <li>The output is a notebook a new student can read and rerun, with sources linked, not a chat transcript</li>
+          <li>The prompt carries facility knowledge (pixi cache, IPv4 for XRootD); that's what skills are for</li>
+          <li>The friction points are MCP design issues we can fix, not physics</li>
+        </ul>
+      </div>
+      <div class="term" style="margin-top:12px;"><span class="p">$</span> export AF_MCP_PAT=&lt;token from the portal&gt;
+<span class="p">$</span> sh run.sh   <span class="p"># from the gist</span></div>
+    </div>
+  </div>
+  <div class="band"><strong>Replay:</strong> kratsg.github.io/claude-session-replays &middot; <strong>prompt:</strong> gist.github.com/kratsg/1ad031f0969359466e0a3b864c3749b3</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; quotes are the agent's own closing report</div>
+  <aside class="notes">
+    I asked it to be candid at the end. The replica check helped most; tool schemas and token-heavy
+    listings got in the way. Those are things we fix in the MCP servers. And the result is a
+    notebook a new student can read, which is the point.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
