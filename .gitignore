@@ -1,0 +1,14 @@
+# Dependencies (root and nested, incl. .agents skills)
+node_modules/
+
+# Build artifacts
+screenshots/
+output.pdf
+*.pdf
+_site/
+
+# Personal working checklist
+TODO.md
+
+# OS / editor
+.DS_Store

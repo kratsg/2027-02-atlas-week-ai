@@ -1,0 +1,75 @@
+name: Deploy slides to GitHub Pages
+
+# Publishes the landing page (index.html), the seven decks (*.html) + styles.css + images/
+# to GitHub Pages on every push to main, and exports a PDF per deck (best-effort).
+#
+# One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - styles.css
+      - images/**
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment; don't cancel an in-progress run.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DECKS: >-
+    af-mcp-platform rucio-mcp ami-mcp af-jupyterhub-mcp
+    af-filesystem-mcp marketplace claude-session-replays
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          # The decks are static (reveal.js from CDN) — no build step needed.
+          cp ./*.html styles.css _site/
+          if [ -d images ]; then cp -r images _site/images; fi
+          # Stamp the live build: rewrite the "dev" build-stamp text to "<short-sha> · <date>".
+          # The buildstamp id is on an <a> tag (links to the repo); match ">dev<" after it,
+          # regardless of other attributes in between, so the link attrs aren't touched.
+          STAMP="$(git rev-parse --short HEAD) · $(date -u +%Y-%m-%d)"
+          for f in _site/*.html; do
+            perl -0pi -e "s/(id=\"buildstamp\"[^>]*>)dev(<)/\${1}${STAMP}\${2}/" "$f"
+          done
+
+      - name: Build PDFs (best-effort)
+        continue-on-error: true
+        run: |
+          for d in $DECKS; do
+            npx -y decktape@latest --chrome-arg=--no-sandbox \
+              reveal "file://$PWD/$d.html?export" "_site/$d.pdf" || echo "PDF failed: $d"
+          done
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

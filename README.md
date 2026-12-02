@@ -1,0 +1,67 @@
+# Agentic tools at the UChicago ATLAS Analysis Facility: ATLAS Week AI contributions
+
+Seven 1-minute contributions (at most three slides each) by Giordon Stark (University of
+Chicago) for the **ATLAS Week AI/ML session, February 2027**, under "AI/ML common tools /
+infrastructure — Agentic tools".
+
+**▶ View the decks:** https://kratsg.github.io/2027-02-atlas-week-ai/
+
+| Deck | Contribution |
+|------|--------------|
+| [`af-mcp-platform.html`](af-mcp-platform.html) | The credential-brokering MCP gateway, plus the `af-mcp-builder` skill |
+| [`rucio-mcp.html`](rucio-mcp.html) | Rucio as agent tools |
+| [`ami-mcp.html`](ami-mcp.html) | AMI and PMG cross-sections as agent tools |
+| [`af-jupyterhub-mcp.html`](af-jupyterhub-mcp.html) | Jupyter servers and notebooks driven by an agent |
+| [`af-filesystem-mcp.html`](af-filesystem-mcp.html) | Read-only access to your own files |
+| [`marketplace.html`](marketplace.html) | The USATLAS skills marketplace |
+| [`claude-session-replays.html`](claude-session-replays.html) | Recorded agent sessions as scrollable pages |
+
+Titles and abstracts for submission: [`title-abstract.md`](title-abstract.md).
+
+## What's here
+
+| Path | What it is |
+|------|------------|
+| `*.html` (except `index.html`) | One deck per contribution (reveal.js 6.0.1 from CDN, no build step) |
+| `index.html` | Landing page listing the decks |
+| `styles.css` | UChicago-maroon theme shared by all decks (CSS variables, `pt` font sizing) |
+| `title-abstract.md` | Title and abstract for each contribution |
+| `images/` | Screenshots of the live portal and session-replay pages (taken 2026-12-01) |
+| `.agents/skills/` | The `revealjs` build skill used to author the decks |
+| `.github/workflows/deploy.yml` | Publishes to GitHub Pages on push to `main`, with a PDF per deck |
+
+## View it
+
+- **Online:** the GitHub Pages link above; each deck also has a `<deck>.pdf` there.
+- **Locally:** open any deck in a browser (needs network for the CDN).
+- **Speaker notes:** press **`S`**.
+
+## Edit it
+
+```bash
+# Node deps for the skill scripts (gitignored)
+(cd .agents/skills/revealjs && npm install)
+
+# flag any slide whose content exceeds 1280×720
+node .agents/skills/revealjs/scripts/check-overflow.js rucio-mcp.html
+
+# screenshot every slide of a deck
+.agents/skills/revealjs/node_modules/.bin/decktape reveal "rucio-mcp.html?export" \
+  output.pdf --screenshots --screenshots-directory "screenshots/rucio-mcp"
+```
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml`. One-time setup: repo **Settings →
+Pages → Source: GitHub Actions**.
+
+## Credits
+
+Slides AI-assisted by Claude (Anthropic). Facts come from the project repositories:
+[maniaclab/af-mcp-platform](https://github.com/maniaclab/af-mcp-platform),
+[kratsg/rucio-mcp](https://github.com/kratsg/rucio-mcp),
+[kratsg/ami-mcp](https://github.com/kratsg/ami-mcp),
+[maniaclab/af-jupyterhub-mcp](https://github.com/maniaclab/af-jupyterhub-mcp),
+[maniaclab/af-filesystem-mcp](https://github.com/maniaclab/af-filesystem-mcp),
+[usatlas/marketplace](https://github.com/usatlas/marketplace),
+[kratsg/claude-session-replays](https://github.com/kratsg/claude-session-replays).
