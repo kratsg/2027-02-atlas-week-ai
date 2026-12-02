@@ -13,7 +13,8 @@
   Z -> ee replay. Sources: ~/mcp-demo/zee/capture/stream.jsonl (the 2026-11-15 headless run
   replayed at kratsg.github.io/claude-session-replays/2026-11-15-atlas-af-zee/): its final
   report, result stats (229.5 s, 54 turns, $0.55) and the figure the notebook returned
-  (images/zee-fit.png). The prompt is the gist kratsg/1ad031f0969359466e0a3b864c3749b3.
+  (images/zee-fit.png, identical to the figure in ~/mcp-demo/zee/zee_tutorial.ipynb, the replayed run's notebook;
+  images/zee-notebook-excerpt.png is its section 5 rendered with nbconvert). The prompt is the gist kratsg/1ad031f0969359466e0a3b864c3749b3.
   The gist's own notebook is an earlier run (2026-11-12, Voigt fit 90.97 GeV): don't mix them.
   The electron selection cited in the run comes from an internal note: not named here.
 -->
@@ -91,41 +92,34 @@
 </section>
 
 <section id="candid" class="lightning">
-  <h2>What the agent said helped, <span class="accent">and what got in its way</span></h2>
-  <div class="lt-grid even">
+  <h2>A notebook a new student can read, <span class="accent">and the agent's own review</span></h2>
+  <div class="lt-grid" style="grid-template-columns: 1.25fr 1fr;">
+    <div>
+      <div class="frame" style="background:#fff;"><img src="images/zee-notebook-excerpt.png" alt="Notebook section 5: explanation of the invariant mass with the formula, the code cell and its saved output"></div>
+      <p class="frame-cap">Section 5 of the notebook the agent wrote: why, the formula with its source, short code, saved output. Every step looks like this.</p>
+    </div>
     <div>
       <div class="feat hero">
         <h3>Helped</h3>
-        <p>"The Rucio replica check at <code>site=MWT2</code> is what made the XCache stream work first time." The plot came back as an image, so it checked it by eye as well as numerically.</p>
+        <p>"The Rucio replica check at <code>site=MWT2</code> is what made the XCache stream work first time." The plot came back as an image, so it checked it by eye too.</p>
       </div>
       <div class="feat">
         <h3>Got in the way</h3>
-        <p>Loading every tool schema before use; one guessed argument name; Rucio replica listings carry full file paths, so scanning containers costs tokens; the facility docs pages aren't on the MCP.</p>
+        <p>Loading every tool schema first; one guessed argument name; replica listings full of file paths cost tokens; facility docs aren't on the MCP. All fixable in the MCP servers.</p>
       </div>
       <div class="feat">
-        <h3>Its own caveats</h3>
-        <p>A loose-ID flag stood in for the note's ID; it says so in the notebook.</p>
+        <h3>Honest about its shortcuts</h3>
+        <p>No weights, trigger, isolation or scale factors, and a loose-ID flag in place of the cited one: the notebook says so.</p>
       </div>
-    </div>
-    <div>
-      <div class="status-col">
-        <h3>Why this matters for analysis</h3>
-        <ul>
-          <li>The output is a notebook a new student can read and rerun, with sources linked, not a chat transcript</li>
-          <li>The prompt carries facility knowledge (pixi cache, IPv4 for XRootD); that's what skills are for</li>
-          <li>The friction points are MCP design issues we can fix, not physics</li>
-        </ul>
-      </div>
-      <div class="term" style="margin-top:12px;"><span class="p">$</span> export AF_MCP_PAT=&lt;token from the portal&gt;
-<span class="p">$</span> sh run.sh   <span class="p"># from the gist</span></div>
     </div>
   </div>
   <div class="band"><strong>Replay:</strong> kratsg.github.io/claude-session-replays &middot; <strong>prompt:</strong> gist.github.com/kratsg/1ad031f0969359466e0a3b864c3749b3</div>
   <div class="footnote">Giordon Stark (University of Chicago) &middot; quotes are the agent's own closing report</div>
   <aside class="notes">
-    I asked it to be candid at the end. The replica check helped most; tool schemas and token-heavy
-    listings got in the way. Those are things we fix in the MCP servers. And the result is a
-    notebook a new student can read, which is the point.
+    What you get is a notebook a new student can read: each step explains why, gives the formula
+    with a source, then short code and its saved output. I also asked the agent to be candid. The
+    replica check helped most; tool schemas and token-heavy listings got in the way, and those are
+    things we fix in the MCP servers. And it's upfront about what it didn't do.
   </aside>
 </section>
 
