@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>af-mcp-platform — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on af-mcp-platform for the ATLAS Week AI session.
+  Sources: ~/af-mcp-platform docs/ (v0.12.2) and skills/af-mcp-builder/; tool counts are
+  the live gateway's tool list as seen by one user on 2026-12-01. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="platform" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>af-mcp-platform: one MCP gateway for the whole analysis facility, <span class="accent">and the agent never holds your credentials</span></h2>
+  <div class="lt-grid">
+    <div class="dg">
+      <div class="row">
+        <div class="node slate" style="flex:1;">Your agent<span class="sub">Claude Code, Codex, Cursor, any MCP client</span></div>
+      </div>
+      <div class="down">&darr; <small>one URL, browser login or personal token</small></div>
+      <div class="row">
+        <div class="node fill" style="flex:1;">AF MCP gateway<span class="sub">Auth &middot; Policy &middot; Audit &middot; Rate limits &middot; Credential broker</span></div>
+      </div>
+      <div class="down">&darr; <small>a short-lived credential of <em>your own</em>, per call</small></div>
+      <div class="row">
+        <div class="node">Rucio<span class="cred">x509 / IAM token</span></div>
+        <div class="node">AMI<span class="cred">VOMS proxy</span></div>
+        <div class="node">HTCondor<span class="cred">IDTOKEN, krb5</span></div>
+        <div class="node">ServiceX<span class="cred">ServiceX token</span></div>
+      </div>
+      <div class="row">
+        <div class="node">JupyterHub<span class="cred">hub OAuth token</span></div>
+        <div class="node">Your files<span class="cred">your Unix uid</span></div>
+        <div class="node">ATLAS docs search</div>
+        <div class="node slate">next service<span class="sub">config only</span></div>
+      </div>
+      <p class="frame-cap" style="text-align:center;">~200 tools across 7 services today, each prefixed by service (<code>rucio_</code>, <code>condor_</code>, <code>jhub_</code>&hellip;)</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Credentials stay behind the broker</h3>
+        <p>You link CERN/ATLAS IAM, your grid certificate, Kerberos and JupyterHub once on the portal. Each tool call gets your own short-lived credential; the agent never sees one.</p>
+      </div>
+      <div class="feat">
+        <h3>Your existing groups decide what it can do</h3>
+        <p>Facility groups map to permissions per service. Every call, allowed or denied, is audited and rate-limited.</p>
+      </div>
+      <div class="feat">
+        <h3>Adding a service is configuration</h3>
+        <p>One Helm values entry, a permission and a group map. No gateway code changes. Any facility can deploy it with its own services.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; in production at the UChicago ATLAS Analysis Facility &middot; <a href="https://mcp-portal.af.uchicago.edu/">mcp-portal.af.uchicago.edu</a></div>
+  <aside class="notes">
+    af-mcp-platform is the gateway in front of the UChicago Analysis Facility's services. You add
+    one URL to your agent, log in once, and you get Rucio, AMI, HTCondor, ServiceX, JupyterHub,
+    your own files and ATLAS docs search, about 200 tools. The important part is identity: the
+    agent never holds a credential. The broker hands each backend a short-lived credential of
+    your own for each call, your existing groups decide what you can use, and every call is
+    audited. A new service is a configuration change.
+  </aside>
+</section>
+
+<section id="connect" class="lightning">
+  <h2>Bring your own agent. Point it at the facility. Ask in plain language.</h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="term"><span class="p">$</span> claude mcp add --transport http \
+    atlas-af https://mcp.af.uchicago.edu/mcp/
+<span class="p">&rsaquo;</span> /mcp      <span class="p"># browser login with your AF account</span>
+<span class="ok">&check; atlas-af connected</span>
+
+<span class="u">&rsaquo; Find the DAOD_PHYS for DSID 700320, give me its
+  cross-section, and tell me if there is a copy
+  at the facility I can read from a notebook.</span>
+
+<span class="call">&#9679; ami_get_dataset_info &middot; ami_lookup_xsec</span>
+<span class="call">&#9679; rucio_list_dataset_replicas</span>
+<span class="call">&#9679; jhub_create_jupyter_server &middot; jhub_nb_&hellip;</span></div>
+      <p class="frame-cap">The prompt is illustrative; the tool names are the gateway's real ones.</p>
+    </div>
+    <div>
+      <div class="frame"><img src="images/portal-landing.png" alt="The mcp-portal.af.uchicago.edu landing page"></div>
+      <p class="frame-cap">The portal: link identities, make tokens, see your usage and what you are entitled to.</p>
+      <div class="feat teal" style="margin-top:10px;">
+        <h3>The agent can help itself</h3>
+        <p><code>af_whoami</code>, <code>af_search_tools</code>, <code>af_rate_limits</code>, <code>af_usage</code>; a missing identity points you to <code>af_link_identity</code>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; docs: <a href="https://maniaclab.github.io/af-mcp-platform/">maniaclab.github.io/af-mcp-platform</a></div>
+  <aside class="notes">
+    Using it is one command and a browser login. Then you just ask. Behind the scenes the agent
+    calls AMI, Rucio and JupyterHub tools, all with your own identity. The portal is where you link
+    identities and make tokens, and the gateway itself has tools so the agent can tell you who
+    you are, what you can use, and what to link when something is missing.
+  </aside>
+</section>
+
+<section id="builder" class="lightning">
+  <h2>It also ships a skill for building MCP servers: <span class="accent">af-mcp-builder</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat hero">
+        <h3>Start from a working server</h3>
+        <p>A small, runnable reference server that already meets the design guide. Copy its shape, swap in your service's client library, rename the prefix.</p>
+      </div>
+      <div class="feat">
+        <h3>Audit against the design guide</h3>
+        <p>About 40 MUST/SHOULD rules (naming, outputs, errors, auth, pagination). Findings come back with <code>file:line</code> and a concrete fix; a script also checks a running server.</p>
+      </div>
+      <div class="feat">
+        <h3>Debug it behind the gateway</h3>
+        <p>A table for the usual failures: 401s, missing tools, streaming, replicas.</p>
+      </div>
+    </div>
+    <div>
+      <div class="term"><span class="p"># Claude Code</span>
+<span class="p">&rsaquo;</span> /plugin marketplace add maniaclab/af-mcp-platform
+<span class="p">&rsaquo;</span> /plugin install af-mcp-builder@af-mcp-platform
+
+<span class="p"># or any agent, with the GitHub CLI</span>
+<span class="p">$</span> gh skill install maniaclab/af-mcp-platform \
+    af-mcp-builder</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.12.2, Helm chart on <code>ghcr.io</code> with signed provenance, MIT</li>
+          <li>Running for UChicago AF users: Rucio, AMI, HTCondor, ServiceX, JupyterHub, files, docs search</li>
+          <li>Wanted: more services and more facilities. The chart has no UChicago defaults.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/maniaclab/af-mcp-platform</strong> &middot; portal: mcp-portal.af.uchicago.edu &middot; docs: maniaclab.github.io/af-mcp-platform</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; the skill loads on any request to build, review or onboard an MCP server for the gateway</div>
+  <aside class="notes">
+    The platform also ships a skill, af-mcp-builder, so your agent can help you write the next
+    MCP server. It starts you from a working reference server and audits yours against our design
+    guide, about forty rules, with file and line for each finding. If you have a service ATLAS
+    people use, this is how it gets onto the gateway.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
