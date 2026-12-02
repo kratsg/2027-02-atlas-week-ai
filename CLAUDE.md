@@ -35,9 +35,12 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 
 - **Three slides maximum per deck.** No separate title slide: slide 1 carries the kicker
   (venue), the descriptive title and real content, like the session's other submissions.
+- Every URL shown on a slide is a link (`target="_blank" rel="noopener"`), except inside
+  terminal/code blocks. Check links resolve after changing them.
 - Every slide ends with a byline footer: `Giordon Stark (University of Chicago) · <link>`
   (indico-mcp also names Gordon Watts and Christian Ohm).
-- Slide 1 kicker is `ATLAS Week · AI session · Agentic tools` (or `· AI/ML in analysis` for decks 8–9). Slides 2–3 have **no kicker**
+- Slide 1 kicker is `ATLAS Week · AI session · Agentic tools`, with "ATLAS Week" linked to the
+  agenda (https://indico.cern.ch/event/1750653/) (or `· AI/ML in analysis` for decks 8–9). Slides 2–3 have **no kicker**
   (no filler kickers).
 - Layout components (in `styles.css`, "LIGHTNING CONTRIBUTIONS"): `.lt-grid`, `.feat`
   (`.hero`, `.teal`), `.term`, `.steps`, `.frame`, `.band`, `.status-col`, `.stats-row`, `.dg`.

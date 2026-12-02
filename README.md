@@ -7,6 +7,8 @@ joint with Gordon Watts and Christian Ohm.
 
 **▶ View the decks:** https://kratsg.github.io/2027-02-atlas-week-ai/
 
+**Agenda / call for contributions:** https://indico.cern.ch/event/1750653/
+
 | Deck | Contribution |
 |------|--------------|
 | [`af-mcp-platform.html`](af-mcp-platform.html) | The credential-brokering MCP gateway, plus the `af-mcp-builder` skill |
@@ -70,5 +72,5 @@ Slides AI-assisted by Claude (Anthropic). Facts come from the project repositori
 [maniaclab/af-filesystem-mcp](https://github.com/maniaclab/af-filesystem-mcp),
 [usatlas/marketplace](https://github.com/usatlas/marketplace),
 [kratsg/claude-session-replays](https://github.com/kratsg/claude-session-replays),
-[kratsg/servicex-mcp](https://github.com/kratsg/servicex-mcp),
+[maniaclab/servicex-mcp](https://github.com/maniaclab/servicex-mcp),
 [cohm/indico-mcp](https://github.com/cohm/indico-mcp).

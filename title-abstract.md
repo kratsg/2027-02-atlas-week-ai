@@ -1,6 +1,6 @@
 # Titles and abstracts
 
-*ATLAS Week, February 2027 · AI/ML session · eleven 1-minute contributions, max three slides
+*[ATLAS Week, February 2027](https://indico.cern.ch/event/1750653/) · AI/ML session · eleven 1-minute contributions, max three slides
 each · Giordon Stark (University of Chicago); 11 is joint with Gordon Watts and Christian Ohm.
 1–7 and 10–11 go under "AI/ML common tools / infrastructure — Agentic tools"; 8–9 go under
 "AI/ML in analysis".*

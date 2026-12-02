@@ -741,6 +741,7 @@
 .feat.hero { background: var(--maroon); border-color: var(--maroon); }
 .feat.hero h3 { color: #fff; }
 .feat.hero p, .feat.hero code { color: #F3E3E3; }
+.reveal .feat.hero a { color: #fff; text-decoration: underline; }
 .feat.hero code { background: rgba(255,255,255,0.12); }
 .feat.teal { border-left: 5px solid var(--teal); }
 .feat.teal h3 { color: var(--teal); }
