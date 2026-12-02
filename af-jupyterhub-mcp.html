@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>af-jupyterhub-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on af-jupyterhub-mcp for the ATLAS Week AI session.
+  Sources: ~/af-jupyterhub-mcp (v0.2.1) README, CLAUDE.md, docs/tools.md, docs/deployment.md;
+  the Z -> ee replay at kratsg.github.io/claude-session-replays. Not the older
+  af-jupyterlab-mcp described in mcp-design-talk.md. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="jhub" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>af-jupyterhub-mcp: an agent that starts your Jupyter server <span class="accent">and works inside your notebook</span></h2>
+  <div class="lt-grid">
+    <div class="dg">
+      <div class="row">
+        <div class="node slate" style="flex:1;">Your agent &rarr; AF MCP gateway<span class="sub">your linked JupyterHub token, never shown to the model</span></div>
+      </div>
+      <div class="down">&darr;</div>
+      <div class="row">
+        <div class="node fill" style="flex:1;">af-jupyterhub-mcp<span class="sub">76 tools, each marked read-only, mutating or destructive</span></div>
+      </div>
+      <div class="down">&darr;</div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <div class="node" style="flex:1;">JupyterHub API<span class="sub">7 tools: start, stop, delete servers; images, sites</span></div>
+        <div class="node" style="flex:1;">Your server<span class="sub">17 tools: run code, edit cells, read notebooks</span></div>
+        <div class="node" style="flex:1;">Your JupyterLab tab<span class="sub">52 tools: drive the open UI</span></div>
+      </div>
+      <p class="frame-cap" style="text-align:center;">Notebook tools proxy to Datalayer's jupyter-mcp-server inside your own server.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Your server, by your own token</h3>
+        <p>No tool takes a username. Every call uses your hub token, so JupyterHub itself enforces that you only touch your servers.</p>
+      </div>
+      <div class="feat">
+        <h3>Everything goes through the hub</h3>
+        <p>No Kubernetes access, so servers at remote sites work the same as local ones, including ones you started from BinderHub.</p>
+      </div>
+      <div class="feat">
+        <h3>Plots come back as images</h3>
+        <p>Matplotlib output returns to the agent as an image, so it can check a figure by eye.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/maniaclab/af-jupyterhub-mcp">github.com/maniaclab/af-jupyterhub-mcp</a></div>
+  <aside class="notes">
+    af-jupyterhub-mcp lets an agent start a Jupyter server for you on the UChicago AF and then
+    work in it: run code, edit cells, even drive the JupyterLab tab you have open. It only goes
+    through JupyterHub with your own token, so the hub enforces that it's your server, and remote
+    sites work the same way.
+  </aside>
+</section>
+
+<section id="zee" class="lightning">
+  <h2>One prompt, <span class="accent">a fitted Z peak in a notebook</span> in under four minutes</h2>
+  <div class="lt-grid">
+    <div>
+      <div class="frame"><img src="images/replay-zee-notebook.png" alt="Session replay showing jhub_nb_insert_execute_code_cell calls and commentary"></div>
+      <p class="frame-cap">The recorded session, replayed: every <code>jhub_nb_*</code> call with its timing. kratsg.github.io/claude-session-replays</p>
+    </div>
+    <div>
+      <ul class="steps">
+        <li><span class="n">01</span><span>One headless prompt to Claude Code, Sonnet, medium effort</span></li>
+        <li><span class="n">02</span><span>Starts a server; AMI and ATLAS docs lookups run in parallel</span></li>
+        <li><span class="n">03</span><span>Rucio finds a copy of the Run 3 sample at the facility</span></li>
+        <li><span class="n">04</span><span>Sets up the software in the kernel</span></li>
+        <li><span class="n">05</span><span>Streams 10,000 events through the facility cache, selects, fits</span></li>
+        <li><span class="n">06</span><span>Reports: Z peak at <strong>91.01 &plusmn; 0.08 GeV</strong></span></li>
+      </ul>
+      <div class="band">The result is a tutorial notebook <strong>on your own server</strong>, not a transcript.</div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; replay recorded 2026-11-15 on the UChicago AF</div>
+  <aside class="notes">
+    Here's what that looks like. One prompt; the agent starts a server, looks up the sample,
+    finds a local copy, sets up the software and fits the Z peak, all inside a notebook on my
+    server. What you're left with is the notebook, not just a chat log.
+  </aside>
+</section>
+
+<section id="policy" class="lightning">
+  <h2>The facility's policy, <span class="accent">not a raw API</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>Allowed images and sites</h3>
+        <p>1&ndash;16 cores, 1&ndash;256 GB, optional GPU and GPU model. Spawn progress streams back to the agent.</p>
+      </div>
+      <div class="feat">
+        <h3>Stop is not delete</h3>
+        <p>The hub allows 10 named servers per user, stopped ones included, so the two are separate tools.</p>
+      </div>
+      <div class="feat">
+        <h3>Per-image tool support</h3>
+        <p>An older image that lacks a tool gets a clear "not supported by image" error, without contacting the server.</p>
+      </div>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Asks before it spends compute</h3>
+        <p>The gateway's policy: confirm before creating, stopping or deleting a server, or running code you didn't ask for. File pickers and modal dialogs in your browser are deliberately not exposed.</p>
+      </div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.2.1, Helm chart, no Kubernetes RBAC needed</li>
+          <li>In production behind the UChicago AF MCP gateway as <code>jhub_*</code></li>
+          <li>Servers it starts are labelled <code>launched_by: af-mcp-platform</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/maniaclab/af-jupyterhub-mcp</strong> &middot; docs: maniaclab.github.io/af-jupyterhub-mcp</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; builds on datalayer/jupyter-mcp-server and jupyter-mcp-tools</div>
+  <aside class="notes">
+    The value is the facility policy on top: which images and sites, resource limits, the
+    10-server cap, and per-image tool support. The agent asks before it starts or stops anything,
+    and servers it launches are labelled so operators can see them.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>af-filesystem-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on af-filesystem-mcp for the ATLAS Week AI session.
+  Sources: ~/af-filesystem-mcp (v0.3.0) README, CLAUDE.md (security model, non-goals),
+  src/af_filesystem_mcp/{paths,impersonate}.py, helper/ops.py (limits). The 1 MiB read in
+  mcp-design-talk.md is out of date: 64 KiB default, 256 KiB cap. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="fs" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>af-filesystem-mcp: an agent can read your own files on the facility, <span class="accent">and the kernel is the security boundary</span></h2>
+  <div class="lt-grid">
+    <div class="dg">
+      <div class="row"><div class="node slate" style="flex:1;">AF MCP gateway<span class="sub">signed identity token with your <code>uid</code>, <code>gid</code>, <code>unixname</code></span></div></div>
+      <div class="down">&darr;</div>
+      <div class="row"><div class="node" style="flex:1;">af-filesystem-mcp<span class="sub">holds only SETUID / SETGID, no read-everything capability</span></div></div>
+      <div class="down">&darr; <small>one short-lived helper process per call</small></div>
+      <div class="row"><div class="node fill" style="flex:1;">helper running as <em>your</em> uid<span class="sub">confined paths, symlinks refused, opened one component at a time</span></div></div>
+      <div class="down">&darr;</div>
+      <div class="row"><div class="node teal" style="flex:1;"><code>/home/&lt;you&gt;</code> &middot; <code>/data/&lt;you&gt;</code><span class="sub">the kernel and the NFS server check permissions</span></div></div>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Four tools, all read-only</h3>
+        <p><code>fs_list</code>, <code>fs_read</code>, <code>fs_stat</code>, <code>fs_grep</code>. There is no write, delete or exec code in the package at all.</p>
+      </div>
+      <div class="feat">
+        <h3>A bug can't widen access</h3>
+        <p>Each call runs as your own Unix user, so even a path-handling bug only reaches what you could already read.</p>
+      </div>
+      <div class="feat">
+        <h3>For outputs and logs</h3>
+        <p>The agent looks at your analysis outputs and HTCondor logs without you copying paths around.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/maniaclab/af-filesystem-mcp">github.com/maniaclab/af-filesystem-mcp</a></div>
+  <aside class="notes">
+    af-filesystem-mcp lets an agent read your own files on the facility. Four tools, all
+    read-only, with no write code at all. The key design choice: every call runs in a helper
+    process as your own Unix user, so the kernel and NFS decide what it can read, not our path
+    checks. The path checks are a second layer.
+  </aside>
+</section>
+
+<section id="use" class="lightning">
+  <h2>"My job failed, why?" <span class="accent">without anyone pasting log paths</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="term"><span class="u">&rsaquo; My condor job 12345 failed. Find its .err
+  file, show me the end of it, and find the
+  config it used in my submit directory.</span>
+
+<span class="call">&#9679; condor_get_job</span>         <span class="p">where did it run from?</span>
+<span class="call">&#9679; fs_list</span>  <span class="p">/home/&lt;you&gt;/submit/</span>
+<span class="call">&#9679; fs_read</span>  <span class="p">job.err, tail 200 lines</span>
+<span class="call">&#9679; fs_grep</span>  <span class="p">"config" under submit/</span></div>
+      <p class="frame-cap">Illustrative prompt; the tool names are the gateway's real ones.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Tool</th><th>Default</th><th>Hard cap</th></tr>
+        <tr><td><code>fs_list</code></td><td>1000 entries</td><td>5000</td></tr>
+        <tr><td><code>fs_read</code></td><td>64 KiB / 200 lines</td><td>256 KiB; whole files &gt; 8 MiB refused</td></tr>
+        <tr><td><code>fs_grep</code></td><td colspan="2">500 files, 200 matches, depth 12, 64 KiB out</td></tr>
+        <tr><td>every call</td><td colspan="2">10 s timeout, 4 concurrent per user</td></tr>
+      </table>
+      <div class="band">A runaway grep slows down <strong>that one user</strong>, not everyone's shared filesystem.</div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; truncation is marked in the output; errors carry tags like <code>PATH_ESCAPE</code> with a recovery hint</div>
+  <aside class="notes">
+    The everyday use is debugging: the agent finds the job, reads the end of the error file and
+    greps your submit directory. Every tool has limits so one runaway grep only slows down that
+    user, not everyone on NFS.
+  </aside>
+</section>
+
+<section id="why" class="lightning">
+  <h2>Why not an off-the-shelf filesystem MCP?</h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>stdio only</h3>
+        <p>A local process has no per-user identity on a shared facility.</p>
+      </div>
+      <div class="feat">
+        <h3>A symlink race</h3>
+        <p>The one we looked at could be escaped with a dangling symlink between check and open.</p>
+      </div>
+      <div class="feat hero">
+        <h3>So: run as the user, refuse symlinks</h3>
+        <p>Paths are resolved fully, then opened one component at a time with <code>O_NOFOLLOW</code>. A general sandboxed shell was considered and rejected.</p>
+      </div>
+    </div>
+    <div>
+      <div class="status-col">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.3.0, Helm chart with read-only mounts of <code>/home</code> and <code>/data</code></li>
+          <li>In production behind the UChicago AF MCP gateway as <code>fs_*</code></li>
+          <li>Identity comes only from the gateway's signed token: no shared secret, no stored credential</li>
+          <li>Writes: a possible later phase, behind a separate gate</li>
+        </ul>
+      </div>
+      <div class="term" style="margin-top:14px;"><span class="p"># production</span>
+<span class="p">$</span> af-filesystem-mcp serve --transport http \
+    --broker-url https://mcp.af.uchicago.edu \
+    --broker-audience af-filesystem-mcp</div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/maniaclab/af-filesystem-mcp</strong> &middot; docs: maniaclab.github.io/af-filesystem-mcp &middot; design: af-mcp-platform#188</div>
+  <div class="footnote">Giordon Stark (University of Chicago)</div>
+  <aside class="notes">
+    We looked at existing filesystem servers first. They run over stdio, with no per-user
+    identity, and the one we checked had a symlink race. So this one runs as you, refuses
+    symlinks, and stays read-only. Writes, if ever, come later behind a separate gate.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
