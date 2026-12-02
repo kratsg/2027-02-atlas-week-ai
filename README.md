@@ -1,8 +1,9 @@
 # Agentic tools at the UChicago ATLAS Analysis Facility: ATLAS Week AI contributions
 
-Nine 1-minute contributions (at most three slides each) by Giordon Stark (University of
+Eleven 1-minute contributions (at most three slides each) by Giordon Stark (University of
 Chicago) for the **ATLAS Week AI/ML session, February 2027**, under "AI/ML common tools /
-infrastructure — Agentic tools" (the first seven) and "AI/ML in analysis" (the last two).
+infrastructure — Agentic tools" and "AI/ML in analysis" (the two marked below). indico-mcp is
+joint with Gordon Watts and Christian Ohm.
 
 **▶ View the decks:** https://kratsg.github.io/2027-02-atlas-week-ai/
 
@@ -15,6 +16,8 @@ infrastructure — Agentic tools" (the first seven) and "AI/ML in analysis" (the
 | [`af-filesystem-mcp.html`](af-filesystem-mcp.html) | Read-only access to your own files |
 | [`marketplace.html`](marketplace.html) | The USATLAS skills marketplace |
 | [`claude-session-replays.html`](claude-session-replays.html) | Recorded agent sessions as scrollable pages |
+| [`servicex-mcp.html`](servicex-mcp.html) | ServiceX transforms as agent tools |
+| [`indico-mcp.html`](indico-mcp.html) | Indico meetings, material and rooms as agent tools (with Gordon Watts, Christian Ohm) |
 | [`zee-one-prompt.html`](zee-one-prompt.html) | *AI/ML in analysis:* Z→ee tutorial notebook from one prompt |
 | [`hmbs-2024-66-rivet.html`](hmbs-2024-66-rivet.html) | *AI/ML in analysis:* an agent team writes a Rivet routine for HMBS-2024-66 |
 
@@ -66,4 +69,6 @@ Slides AI-assisted by Claude (Anthropic). Facts come from the project repositori
 [maniaclab/af-jupyterhub-mcp](https://github.com/maniaclab/af-jupyterhub-mcp),
 [maniaclab/af-filesystem-mcp](https://github.com/maniaclab/af-filesystem-mcp),
 [usatlas/marketplace](https://github.com/usatlas/marketplace),
-[kratsg/claude-session-replays](https://github.com/kratsg/claude-session-replays).
+[kratsg/claude-session-replays](https://github.com/kratsg/claude-session-replays),
+[kratsg/servicex-mcp](https://github.com/kratsg/servicex-mcp),
+[cohm/indico-mcp](https://github.com/cohm/indico-mcp).

@@ -1,8 +1,9 @@
 # Titles and abstracts
 
-*ATLAS Week, February 2027 · AI/ML session · nine 1-minute contributions, max three slides
-each · Giordon Stark (University of Chicago). 1–7 go under "AI/ML common tools / infrastructure —
-Agentic tools"; 8–9 go under "AI/ML in analysis".*
+*ATLAS Week, February 2027 · AI/ML session · eleven 1-minute contributions, max three slides
+each · Giordon Stark (University of Chicago); 11 is joint with Gordon Watts and Christian Ohm.
+1–7 and 10–11 go under "AI/ML common tools / infrastructure — Agentic tools"; 8–9 go under
+"AI/ML in analysis".*
 
 Each abstract is written to stand on its own. Numbers come from the repositories as of
 2026-12-01 (versions, tool counts) and from the live UChicago AF gateway's tool list.
@@ -134,3 +135,31 @@ within 10%, with no tuning to the target. After 3.6 days, 51 of 74 rows are with
 within 15%. Each remaining miss is documented. On the way, the team tried to sign off too early,
 and review between agents caught a real bug in its lifetime sampling. The result is a traceable
 first draft for analysis preservation, not yet ready to submit.
+
+## 10. servicex-mcp: an agent asks ServiceX for just the columns it needs, with your own ServiceX token
+
+Slides: [`servicex-mcp.html`](servicex-mcp.html) · 1m
+
+servicex-mcp lets an agent use ServiceX: it finds cached datasets, picks a code generator from
+the ones the server offers, submits a transform on a Rucio dataset, file list or XRootD paths,
+and follows it to completion, with output as Parquet, ROOT or RNTuple. It wraps the ServiceX
+Python client in ten tools, three of them marked destructive, and a read-only mode turns all
+writes off. Submitting returns at once with a request ID, so the agent polls instead of waiting
+on a long job. Like rucio-mcp and ami-mcp, every listing is bounded and every error names the
+tool to call next. It runs locally with your own ServiceX config, as a shared HTTP service where
+each user brings their own token, or behind the UChicago AF MCP gateway, where the credential
+broker supplies the caller's ServiceX token on every call. Version 0.3.1 is on PyPI.
+
+## 11. indico-mcp: meetings, talks, slides and minutes from any Indico instance, as tools for any agent
+
+Slides: [`indico-mcp.html`](indico-mcp.html) · 1m · Giordon Stark, Gordon Watts, Christian Ohm
+
+indico-mcp gives an agent Indico: find a meeting series, pull every contribution in it with one
+call, list and fetch the slides, read the minutes, and search and book rooms. It works with any
+Indico instance, several at once. It can be used in three ways: with no token for public events,
+locally with your own Indico personal token, or as a shared HTTP server, for example behind an
+MCP gateway, where each request carries the caller's own token and is checked against Indico.
+Tests cover each mode, so changes can't quietly widen or break access. Protected attachments are
+flagged so the agent asks before reading them, downloads stay on the configured instance, and a
+read-only flag hides room booking. It isn't ATLAS-specific: LEGEND-1000 is exploring it too. It
+installs with uvx, pixi or from conda-forge, and is MIT licensed.

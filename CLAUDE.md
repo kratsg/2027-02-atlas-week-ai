@@ -1,8 +1,8 @@
 # CLAUDE.md — working on this repo
 
-Nine **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
+Eleven **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
 (University of Chicago) for the ATLAS Week AI/ML session, February 2027, "AI/ML common tools /
-infrastructure — Agentic tools" (decks 1–7) and "AI/ML in analysis" (decks 8–9). Public; auto-deploys to GitHub Pages
+infrastructure — Agentic tools" (decks 1–7, 10–11) and "AI/ML in analysis" (decks 8–9). Public; auto-deploys to GitHub Pages
 (https://kratsg.github.io/2027-02-atlas-week-ai/). Read `README.md` for the overview and
 `title-abstract.md` for the submitted titles/abstracts.
 
@@ -25,6 +25,8 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 | `claude-session-replays.html` | `replays`, `stories`, `make` |
 | `zee-one-prompt.html` (analysis) | `zee` (prompt + fit), `chain` (services + cost), `candid` |
 | `hmbs-2024-66-rivet.html` (analysis) | `team`, `result` (cutflow ratio plot), `lessons` |
+| `servicex-mcp.html` | `servicex` (workflow), `design` (verbatim recovery strings), `run` (run modes + status) |
+| `indico-mcp.html` | `indico`, `modes` (three access modes + tests), `status` |
 
 `index.html` is the landing page (not a deck). If you add or rename a deck, update
 `index.html`, `README.md`, `title-abstract.md` and the `DECKS` list in `deploy.yml`.
@@ -33,7 +35,8 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 
 - **Three slides maximum per deck.** No separate title slide: slide 1 carries the kicker
   (venue), the descriptive title and real content, like the session's other submissions.
-- Every slide ends with a byline footer: `Giordon Stark (University of Chicago) · <link>`.
+- Every slide ends with a byline footer: `Giordon Stark (University of Chicago) · <link>`
+  (indico-mcp also names Gordon Watts and Christian Ohm).
 - Slide 1 kicker is `ATLAS Week · AI session · Agentic tools` (or `· AI/ML in analysis` for decks 8–9). Slides 2–3 have **no kicker**
   (no filler kickers).
 - Layout components (in `styles.css`, "LIGHTNING CONTRIBUTIONS"): `.lt-grid`, `.feat`
@@ -48,6 +51,9 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - Z→ee: use the 2026-11-15 replayed run (`~/mcp-demo/zee/capture/stream.jsonl`: Gaussian fit
   91.01 ± 0.08 GeV, 3 min 22 s, 45 calls, $0.55). The gist's notebook is an earlier run
   (Voigt fit 90.97 GeV); don't mix the two.
+- servicex-mcp: 10 tools in the repo; the live gateway lists 9 (no `servicex_list_transforms`).
+- indico-mcp is presented as its February state (feature complete, on PyPI and conda-forge);
+  the multi-user HTTP mode was upstream PRs #9/#10 at the time of writing.
 - HMBS-2024-66: this repo is public, so no internal-note content, names, usernames or internal
   URLs. af_usage totals are left out because their 7-day window began before the run.
 - Illustrative prompts are labelled as illustrative; tool names in them are real.

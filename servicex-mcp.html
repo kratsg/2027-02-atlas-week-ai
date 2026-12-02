@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>servicex-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on servicex-mcp for the ATLAS Week AI session.
+  Sources: ~/servicex-mcp (v0.3.1) README, docs/plans/2026-09-08-servicex-mcp-design.md,
+  src/servicex_mcp/tools/{submit,transforms,_helpers}.py, cli.py, auth/, charts/.
+  10 tools in the repo; the live gateway lists 9 (no servicex_list_transforms). Not on
+  conda-forge yet. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="servicex" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>servicex-mcp: an agent asks ServiceX for the columns it needs, <span class="accent">with your own ServiceX token</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="term"><span class="call">&#9679; servicex_info</span>                  <span class="p">which instance, am I in?</span>
+<span class="call">&#9679; servicex_list_code_generators</span>  <span class="p">func_adl, uproot-raw&hellip;</span>
+<span class="call">&#9679; servicex_submit_query</span>
+<span class="p">    dataset="mc20_13TeV:&hellip;700320&hellip;DAOD_PHYS"
+    dataset_kind="rucio"  codegen=&lt;from the list&gt;
+    query=&lt;func_adl selection&gt;  result_format="parquet"</span>
+<span class="ok">  Submitted transform. **request_id:** &hellip;</span>
+<span class="u">  **Next steps:**</span>
+  - Use `servicex_get_transform_status` with
+    request_id=&hellip; to check progress
+<span class="call">&#9679; servicex_get_transform_status</span>  <span class="p">files done / failed, log URL</span></div>
+      <p class="frame-cap">The workflow the tool hints are built around; response text from <code>tools/submit.py</code>. Inputs can be a Rucio DID, a file list, XRootD paths or CERN Open Data.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>The whole ServiceX lifecycle</h3>
+        <p>Find cached datasets, list code generators, submit a transform, follow it, cancel or clean up. Output as Parquet, ROOT or RNTuple.</p>
+      </div>
+      <div class="feat">
+        <h3>10 tools: 6 read, 1 submit, 3 destructive</h3>
+        <p>Cancel and delete are marked destructive; <code style="white-space:nowrap">--read-only</code> turns all four writes off.</p>
+      </div>
+      <div class="feat">
+        <h3>Submit returns at once</h3>
+        <p>Transforms run asynchronously: the agent gets a <code>request_id</code> and polls, instead of blocking on a long job.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; <a href="https://github.com/kratsg/servicex-mcp">github.com/kratsg/servicex-mcp</a></div>
+  <aside class="notes">
+    servicex-mcp wraps the ServiceX Python client, so an agent can ask ServiceX to pull just the
+    columns it needs out of a grid dataset. It can find cached datasets, pick a code generator,
+    submit, and follow the transform. Submitting returns right away with an ID, and destructive
+    operations are marked as such.
+  </aside>
+</section>
+
+<section id="design" class="lightning">
+  <h2>Same pattern as rucio-mcp and ami-mcp: <span class="accent">bounded outputs, errors that name the next tool</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="term"><span class="call">Error: invalid transform request</span>
+
+<span class="u">**Recovery:**</span> The transform request was rejected
+as malformed. Use `servicex_list_code_generators`
+to confirm the codegen name, and check the query
+string syntax for that codegen.
+
+<span class="call">Error: not authorized</span>
+
+<span class="u">**Recovery:**</span> Not authorized to access this
+ServiceX instance. Use `servicex_info` to check
+connectivity, and confirm your refresh token is
+valid and not expired.</div>
+      <p class="frame-cap">Verbatim recovery text from <code>tools/_helpers.py</code>.</p>
+    </div>
+    <div>
+      <div class="feat">
+        <h3>Wrap the client library, not the CLI</h3>
+        <p>Built on the <code>servicex</code> Python client; the code generators come from the server at run time.</p>
+      </div>
+      <div class="feat">
+        <h3>Every output is bounded</h3>
+        <p>Listings page 50 at a time with "Pass <code>offset=N</code> to see more"; every tool also returns typed, structured results.</p>
+      </div>
+      <div class="feat">
+        <h3>Small things models get wrong</h3>
+        <p>File lists written as <code>"a, b"</code> are cleaned up before submission.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; docs: <a href="https://servicex-mcp.readthedocs.io/">servicex-mcp.readthedocs.io</a></div>
+  <aside class="notes">
+    It follows the same pattern as our Rucio and AMI servers. Every listing is bounded and says
+    how to get more, and every error tells the model which tool to call next, like checking the
+    code generator name when a request is rejected.
+  </aside>
+</section>
+
+<section id="run" class="lightning">
+  <h2>Three ways to run it, <span class="accent">none store your credential</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>Local (stdio)</h3>
+        <p>Reads your own <code>.servicex/servicex.yaml</code>; pick the instance with <code>--backend</code>.</p>
+      </div>
+      <div class="feat">
+        <h3>HTTP, standalone</h3>
+        <p>Each user pastes their own ServiceX refresh token into a login page; nothing is kept in the pod.</p>
+      </div>
+      <div class="feat hero">
+        <h3>Behind the AF gateway</h3>
+        <p>Each call swaps the caller's gateway identity for their own ServiceX token through the credential broker.</p>
+      </div>
+    </div>
+    <div>
+      <div class="term"><span class="p">$</span> pip install servicex-mcp
+<span class="p">$</span> servicex-mcp serve --backend &lt;name&gt;</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>v0.3.1 on PyPI, Helm chart, 200+ tests plus a live test</li>
+          <li>Running behind the UChicago AF MCP gateway as <code>servicex_*</code></li>
+          <li>Pairs with rucio-mcp and ami-mcp: find the sample, then ask ServiceX for its columns</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/kratsg/servicex-mcp</strong> &middot; servicex-mcp.readthedocs.io &middot; pypi.org/project/servicex-mcp</div>
+  <div class="footnote">Giordon Stark (University of Chicago) &middot; ServiceX is an IRIS-HEP project; this server wraps its Python client</div>
+  <aside class="notes">
+    Locally it uses your own ServiceX config. As a shared service, users bring their own token, and
+    behind our gateway the broker hands over the caller's ServiceX token on every call. It's on
+    PyPI and running on the UChicago gateway.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>

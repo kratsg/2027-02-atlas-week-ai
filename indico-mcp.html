@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>indico-mcp — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on indico-mcp for the ATLAS Week AI session.
+  Speakers: Giordon Stark, Gordon Watts, Christian Ohm. Presented as the February state
+  (feature complete), per Giordon: the multi-user HTTP mode (upstream PRs #9/#10), PyPI and
+  conda-forge packages are expected by then. Sources: ~/indico-mcp README, .env.example,
+  src/indico_mcp/{server,client,config,models}.py, branches feat/http-transport-bearer and
+  feat/http-multi-user-tools (auth.py), upstream PR #7 (minutes), Gordon Watts's notes
+  (three access modes, LEGEND-1000, tests per mode). See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="indico" class="lightning">
+  <p class="kicker">ATLAS Week &middot; AI session &middot; Agentic tools</p>
+  <h2>indico-mcp: meetings, talks, slides and minutes from Indico, <span class="accent">as tools for any agent</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="term"><span class="u">&rsaquo; Find every talk on tracklet efficiency in our
+  group's weekly meeting this year, get the
+  slides, and summarise what changed.</span>
+
+<span class="call">&#9679; search_categories</span>          <span class="p">find the meeting series</span>
+<span class="call">&#9679; get_category_contributions</span> <span class="p">every talk, one call</span>
+<span class="call">&#9679; list_event_attachments</span>
+<span class="call">&#9679; get_event_details</span>          <span class="p">include_notes: the minutes</span></div>
+      <p class="frame-cap">Illustrative prompt; the tool names are real.</p>
+      <table style="margin-top:10px;">
+        <tr><th>Area</th><th>Tools</th></tr>
+        <tr><td>Find</td><td>categories, events by title or keyword, browse a category</td></tr>
+        <tr><td>Agendas</td><td>event details, contributions, sessions, a whole series at once</td></tr>
+        <tr><td>Material</td><td>attachments and slides, meeting minutes</td></tr>
+        <tr><td>Rooms</td><td>search, availability, reservations, booking</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Any Indico, several at once</h3>
+        <p>indico.cern.ch or your institute's instance; pick one per tool call.</p>
+      </div>
+      <div class="feat">
+        <h3>A meeting series in one call</h3>
+        <p>All contributions across a category: who spoke, on what, how often, without paging through every week.</p>
+      </div>
+      <div class="feat">
+        <h3>Careful with protected material</h3>
+        <p>Protected attachments are flagged, and the agent asks before downloading or summarising them.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago), Gordon Watts (University of Washington), Christian Ohm (KTH) &middot; <a href="https://github.com/cohm/indico-mcp">github.com/cohm/indico-mcp</a></div>
+  <aside class="notes">
+    indico-mcp gives an agent Indico: find a meeting series, pull every talk in it in one call,
+    get the slides and the minutes, even find a room. It works with any Indico instance, and
+    protected material is flagged so the agent asks before it reads it.
+  </aside>
+</section>
+
+<section id="modes" class="lightning">
+  <h2>Three ways to use it, <span class="accent">each covered by its own tests</span></h2>
+  <div class="lt-grid" style="grid-template-columns: repeat(3, 1fr); gap:18px; flex:none;">
+    <div class="feat">
+      <h3>No token</h3>
+      <p>Public events only. Nothing to set up: point it at an instance and go.</p>
+      <div class="term" style="margin-top:10px; font-size:11pt;">INDICO_BASE_URL=\
+  https://indico.cern.ch</div>
+    </div>
+    <div class="feat">
+      <h3>Your personal token</h3>
+      <p>Run it locally with an Indico personal token; you see what your Indico account sees. Several instances side by side.</p>
+      <div class="term" style="margin-top:10px; font-size:11pt;">INDICO_INSTANCES=cern,su
+INDICO_CERN_TOKEN=indp_&hellip;</div>
+    </div>
+    <div class="feat hero">
+      <h3>A shared server</h3>
+      <p>One HTTP server for many people, for example behind an MCP gateway. Each request carries the caller's own Indico token, checked against Indico; nothing is stored.</p>
+      <div class="term" style="margin-top:10px; font-size:11pt;">indico-mcp --transport http \
+  --read-only</div>
+    </div>
+  </div>
+  <div class="lt-grid even" style="margin-top:14px; flex:none;">
+    <div class="feat teal">
+      <h3>Tests guard every mode</h3>
+      <p>No token sends no credential; a bad token gets 401, an Indico outage 503; HTTP mode is tested end to end.</p>
+    </div>
+    <div class="feat teal">
+      <h3>Shared mode is safer by default</h3>
+      <p>No writes to the server's disk: attachments come back inline. <code style="white-space:nowrap">--read-only</code> hides room booking.</p>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark (University of Chicago), Gordon Watts (University of Washington), Christian Ohm (KTH)</div>
+  <aside class="notes">
+    There are three ways to use it. With no token you get public events. With your own personal
+    token you see what you can see. And as a shared server, each request brings the caller's
+    own token, so it can sit behind a gateway like ours. Each mode has tests, because the one
+    thing we can't break is who gets to see what.
+  </aside>
+</section>
+
+<section id="status" class="lightning">
+  <h2>Built across experiments, <span class="accent">ready to install</span></h2>
+  <div class="lt-grid wide-right">
+    <div>
+      <div class="feat">
+        <h3>Safe downloads</h3>
+        <p>Only from the configured instance, no cross-host redirects, size limits, never overwrites a file.</p>
+      </div>
+      <div class="feat">
+        <h3>Shaped for the model</h3>
+        <p>Flattened Indico JSON, empty fields dropped, paging with <code>next_offset</code>, attachments only when asked for.</p>
+      </div>
+      <div class="feat hero">
+        <h3>Not only ATLAS</h3>
+        <p>Works with any experiment's Indico; LEGEND-1000 is exploring it too.</p>
+      </div>
+    </div>
+    <div>
+      <div class="term"><span class="p">$</span> uvx indico-mcp     <span class="p"># or pixi / conda-forge</span>
+
+<span class="p"># Claude Code</span>
+<span class="p">$</span> claude mcp add indico \
+    -e INDICO_BASE_URL=https://indico.cern.ch \
+    -- uvx indico-mcp</div>
+      <div class="status-col" style="margin-top:14px;">
+        <h3>Status</h3>
+        <ul>
+          <li>On PyPI and conda-forge, MIT licensed, CI on Python 3.11&ndash;3.13</li>
+          <li>Three access modes, one code base</li>
+          <li>Issues and PRs welcome, from any experiment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong>github.com/cohm/indico-mcp</strong> &middot; pypi.org/project/indico-mcp</div>
+  <div class="footnote">Giordon Stark (University of Chicago), Gordon Watts (University of Washington), Christian Ohm (KTH)</div>
+  <aside class="notes">
+    It's careful about downloads and shapes Indico's output so the model gets what it needs. It
+    isn't ATLAS-specific: LEGEND-1000 is
+    trying it. You can install it with uvx, pixi or conda-forge.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
