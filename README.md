@@ -21,7 +21,7 @@ and Ilija Vukotic.
 | [`claude-session-replays.html`](claude-session-replays.html) | Recorded agent sessions as scrollable pages |
 | [`servicex-mcp.html`](servicex-mcp.html) | ServiceX transforms as agent tools |
 | [`indico-mcp.html`](indico-mcp.html) | Indico meetings, material and rooms as agent tools (with Gordon Watts, Christian Ohm) |
-| [`shannon-ops-agents.html`](shannon-ops-agents.html) | Shannon ops agents and the Elwood knowledge base (with Fengping Hu, Rob Gardner, Ilija Vukotic) |
+| [`shannon-ops-agents.html`](shannon-ops-agents.html) | Shannon ops agents and the Elwood user-facing agent service (with Fengping Hu, Rob Gardner, Ilija Vukotic) |
 | [`zee-one-prompt.html`](zee-one-prompt.html) | *AI/ML in analysis:* Z→ee tutorial notebook from one prompt |
 | [`hmbs-2024-66-rivet.html`](hmbs-2024-66-rivet.html) | *AI/ML in analysis:* an agent team writes a Rivet routine for HMBS-2024-66 |
 

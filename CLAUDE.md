@@ -27,7 +27,7 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 | `hmbs-2024-66-rivet.html` (analysis) | `team`, `result` (cutflow ratio plot), `lessons` |
 | `servicex-mcp.html` | `servicex` (workflow), `design` (verbatim recovery strings), `run` (run modes + status) |
 | `indico-mcp.html` | `indico`, `modes` (three access modes + tests), `status` |
-| `shannon-ops-agents.html` | `shannon` (agents + daily reports), `approve` (draft/approve email, operator playbook), `elwood` |
+| `shannon-ops-agents.html` | `shannon` (agents + daily reports), `approve` (draft/approve email, operator playbook), `elwood` (Shannon contracts vs the Elwood user-facing agent service) |
 
 `index.html` is the landing page (not a deck). If you add or rename a deck, update
 `index.html`, `README.md`, `title-abstract.md` and the `DECKS` list in `deploy.yml`.
@@ -59,8 +59,10 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - servicex-mcp: 10 tools in the repo; the live gateway lists 9 (no `servicex_list_transforms`).
 - indico-mcp is presented as its February state (feature complete, on PyPI and conda-forge);
   the multi-user HTTP mode was upstream PRs #9/#10 at the time of writing.
-- Shannon (maniaclab/shannon) is private today and linked on the expectation it is public by
-  February. Elwood is private with an internal-use license: describe it, never link it. Neither
+- Shannon (maniaclab/shannon) is private today; the team (Fengping Hu) confirmed it will be made
+  public, so it is linked. Elwood is the user-facing half (per Fengping): a secure, multi-tenant
+  agent service with the model supplied and a knowledge MCP; the maniaclab/elwood repo holds its
+  knowledge base, is private with an internal-use license: describe it, never link it. Neither
   deck may show hostnames, Slack ids or channel names, user names or email addresses from them.
   AEGIS (maniaclab/AEGIS, public) is Ilija Vukotic's separate ADC-ops talk; Shannon points to
   it rather than covering grid-wide operations.

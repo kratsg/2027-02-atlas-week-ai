@@ -111,7 +111,7 @@
 </section>
 
 <section id="elwood" class="lightning">
-  <h2>Shannon runs the agents, <span class="accent">Elwood holds what they need to know</span></h2>
+  <h2>Shannon operates the facility, <span class="accent">Elwood serves its users</span></h2>
   <div class="lt-grid even">
     <div>
       <div class="feat">
@@ -125,12 +125,12 @@
     </div>
     <div>
       <div class="feat hero">
-        <h3>Elwood: a knowledge base for people and agents</h3>
-        <p>Markdown articles with metadata (domain, audience, dependencies, last verified), mostly runbooks: HTCondor, dCache, CVMFS, ServiceX, PanDA, Frontier.</p>
+        <h3>Elwood: agents users just come in and use</h3>
+        <p>A secure, multi-tenant agent service. We supply the model and the tools; users bring only their question.</p>
       </div>
       <div class="feat">
-        <h3>Agents contribute too</h3>
-        <p>Agents propose changes as pull requests, and agent-written content is marked as such.</p>
+        <h3>Furnished with a knowledge MCP</h3>
+        <p>Backed by a knowledge base written for people and agents, mostly runbooks (HTCondor, dCache, CVMFS, ServiceX, PanDA, Frontier). Agents can propose changes to it too.</p>
       </div>
     </div>
   </div>
@@ -143,8 +143,9 @@
   <aside class="notes">
     Each agent is written down as a contract, and the runtime config is generated from that,
     so the two can't drift apart. That also means we can move the agents to a different
-    harness. Elwood is the other half: a knowledge base written for both people and agents,
-    mostly our operations runbooks, and agents can propose changes to it. For the grid-wide
+    harness. Elwood is the other half, the one users see: a secure, multi-tenant agent
+    service where we supply the model and a knowledge MCP built on our runbooks, so people
+    can just come in and use it. For the grid-wide
     side, Ilija's AEGIS talk covers agents for ADC operations. If you run a site, I'd like to
     compare notes.
   </aside>

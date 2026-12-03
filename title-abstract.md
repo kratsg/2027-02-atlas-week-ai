@@ -164,7 +164,7 @@ flagged so the agent asks before reading them, downloads stay on the configured 
 read-only flag hides room booking. It isn't ATLAS-specific: LEGEND-1000 is exploring it too. It
 installs with uvx, pixi or from conda-forge, and is MIT licensed.
 
-## 12. Shannon and Elwood: AI agents that help operate the analysis facility, and the knowledge base behind them
+## 12. Shannon and Elwood: AI agents that help operate the analysis facility, and an agent service for its users
 
 Slides: [`shannon-ops-agents.html`](shannon-ops-agents.html) · 1m · Giordon Stark, Fengping Hu, Rob Gardner, Ilija Vukotic
 
@@ -177,7 +177,8 @@ them an email but cannot send it: an admin approves it in the thread, and only t
 separate agent send it. The operator can steer how those emails read by telling the agent in
 Slack; the instruction is stored word for word and the next run follows it. Each agent is written
 down as a contract that the runtime configuration is generated from, with CI checking for drift,
-so the agents are not tied to one harness. Elwood is the other half: a knowledge base written for
-both people and agents, mostly operations runbooks, to which agents can also propose changes. Agents
+so the agents are not tied to one harness. Elwood is the user-facing half: a secure, multi-tenant
+agent service that users can just come in and use, with the model supplied and a knowledge MCP
+built on a knowledge base of operations runbooks written for both people and agents. Agents
 for grid-wide ATLAS distributed computing operations are covered separately by AEGIS (Ilija
 Vukotic).
