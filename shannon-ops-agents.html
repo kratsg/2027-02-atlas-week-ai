@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shannon and Elwood: ops agents — ATLAS Week AI session</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<!--
+  Lightning contribution (max 3 slides) on Shannon (ops agents) and Elwood (knowledge base)
+  for the ATLAS Week AI session. Speakers: Giordon Stark, Fengping Hu, Rob Gardner, Ilija
+  Vukotic. Sources: ~/shannon @ a8ee490 (README, agents/README.md, agents/*/agent.md,
+  the runtime docs htcondor-email-approval.md and htcondor-operator-playbook.md,
+  sandboxes/*/cron/), ~/elwood @ main (README, .agent/CONTEXT.md; 67 articles, 63 under
+  operations/). Shannon is private today; Giordon says it will be public by February.
+  Elwood is private with an internal-use license: described, not linked. Public deck: no
+  hostnames, Slack ids, user names, addresses or channel names. See CLAUDE.md.
+-->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section id="shannon" class="lightning">
+  <p class="kicker"><a href="https://indico.cern.ch/event/1750653/" target="_blank" rel="noopener">ATLAS Week</a> &middot; AI session &middot; Agentic tools</p>
+  <h2>Shannon: AI agents that help operate the facility, <span class="accent">reporting to the admins in Slack</span></h2>
+  <div class="lt-grid">
+    <div>
+      <div class="dg">
+        <div class="row">
+          <div class="node slate" style="flex:1;">Daily schedule, or an admin asking in Slack</div>
+        </div>
+        <div class="down">&darr;</div>
+        <div class="row">
+          <div class="node fill" style="flex:1;">Ops agent in its own sandbox<span class="sub">Claude Sonnet &middot; deny-by-default network &middot; audit trail kept on the host</span></div>
+        </div>
+        <div class="down">&darr; <small>read-only first, through MCP tools</small></div>
+        <div class="row">
+          <div class="node">HTCondor</div>
+          <div class="node">Elasticsearch</div>
+          <div class="node">Kubernetes</div>
+          <div class="node">NFS</div>
+          <div class="node">ServiceX</div>
+        </div>
+        <div class="down">&darr;</div>
+        <div class="row">
+          <div class="node teal" style="flex:1;">One Slack header per report, details in the thread</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Agent</th><th>Daily report</th></tr>
+        <tr><td>htcondor</td><td>held jobs and why, top users, last 24 h</td></tr>
+        <tr><td>nfs&#8209;checker</td><td>mounts and exports on the login nodes</td></tr>
+        <tr><td>kubernetes</td><td>cluster health, AF and river</td></tr>
+        <tr><td>servicex</td><td>database headroom, dead caches, orphaned transformers</td></tr>
+      </table>
+      <div class="feat hero" style="margin-top:12px;">
+        <h3>Plus two Slack front doors</h3>
+        <p>An AF assistant and an IRIS-HEP SSL assistant that admins can ask directly.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark, Fengping Hu, Rob Gardner, Ilija Vukotic (University of Chicago) &middot; <a href="https://github.com/maniaclab/shannon" target="_blank" rel="noopener">github.com/maniaclab/shannon</a></div>
+  <aside class="notes">
+    Shannon is the agents that help us run the facility. Every morning they check HTCondor,
+    NFS, our Kubernetes clusters and ServiceX, read-only, and post one short report to the
+    admins' Slack channel with the details in a thread. Each runs in its own sandbox with the
+    network closed by default, and the audit trail stays on the host.
+  </aside>
+</section>
+
+<section id="approve" class="lightning">
+  <h2>The agent drafts, <span class="accent">a person approves</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <ul class="steps">
+        <li><span class="n">1</span><span><strong>htcondor finds fixable held jobs</strong>, like a memory request too low or a filename too long.</span></li>
+        <li><span class="n">2</span><span><strong>It drafts one email per user</strong>, skipping issues already mailed, and posts each draft in the report thread.</span></li>
+        <li><span class="n">3</span><span><strong>An admin replies</strong> <code>approve &hellip;</code> or <code>reject &hellip;</code> with the draft's id.</span></li>
+        <li><span class="n">4</span><span><strong>Only then the front-door agent sends it</strong>, with the admins on Cc and Reply-To, and records it.</span></li>
+      </ul>
+      <p class="frame-cap">Drafting and sending are separate agents; nothing is sent without a person's reply.</p>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>An operator playbook, without a code change</h3>
+        <p>The operator tells the agent in Slack how drafts should read. It is stored verbatim and the next daily run follows it.</p>
+      </div>
+      <div class="feat">
+        <h3>Authority from the Slack sender</h3>
+        <p>Only the operator's account can add an entry; a message that only mentions them carries no weight.</p>
+      </div>
+      <div class="feat">
+        <h3>Verbatim, not interpreted</h3>
+        <p>Once, the agent read "the email is correct" as approving the content when it meant the address. Now it stores the words and doesn't paraphrase.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Giordon Stark, Fengping Hu, Rob Gardner, Ilija Vukotic (University of Chicago)</div>
+  <aside class="notes">
+    The HTCondor agent finds users whose jobs are held for something they can fix, and drafts
+    them an email. It can't send it. An admin approves it in the thread, and only then does a
+    different agent send it. I'm the operator for those emails: I tell it in Slack how they
+    should read, it stores my words verbatim, and the next run follows them. Verbatim, because
+    the one time it paraphrased me, it got it wrong.
+  </aside>
+</section>
+
+<section id="elwood" class="lightning">
+  <h2>Shannon runs the agents, <span class="accent">Elwood holds what they need to know</span></h2>
+  <div class="lt-grid even">
+    <div>
+      <div class="feat">
+        <h3>Shannon: each agent is a contract</h3>
+        <p>One spec per agent: what it is, how it's invoked, what it may touch, its limits. The runtime config is generated from it, and CI fails on drift.</p>
+      </div>
+      <div class="feat">
+        <h3>The harness can change</h3>
+        <p>Today: NVIDIA NemoClaw sandboxes on a UChicago DGX. The specs don't depend on it, so the agents can move.</p>
+      </div>
+    </div>
+    <div>
+      <div class="feat hero">
+        <h3>Elwood: a knowledge base for people and agents</h3>
+        <p>Markdown articles with metadata (domain, audience, dependencies, last verified), mostly runbooks: HTCondor, dCache, CVMFS, ServiceX, PanDA, Frontier.</p>
+      </div>
+      <div class="feat">
+        <h3>Agents contribute too</h3>
+        <p>Agents propose changes as pull requests, and agent-written content is marked as such.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band"><strong><a href="https://github.com/maniaclab/shannon" target="_blank" rel="noopener">github.com/maniaclab/shannon</a></strong> &middot; operators at other sites: we'd like to compare notes</div>
+  <div class="footnote">Giordon Stark, Fengping Hu, Rob Gardner, Ilija Vukotic (University of Chicago) &middot; named for Claude Elwood Shannon</div>
+  <aside class="notes">
+    Each agent is written down as a contract, and the runtime config is generated from that,
+    so the two can't drift apart. That also means we can move the agents to a different
+    harness. Elwood is the other half: a knowledge base written for both people and agents,
+    mostly our operations runbooks, and agents can propose changes to it. If you run a site,
+    I'd like to compare notes.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<div class="build-stamp"><a href="https://github.com/kratsg/2027-02-atlas-week-ai" id="buildstamp" target="_blank" rel="noopener">dev</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  controls: true,
+  progress: true,
+  slideNumber: 'c/t',
+  hash: true,
+  transition: 'slide',
+  center: false,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>

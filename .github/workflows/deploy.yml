@@ -30,7 +30,7 @@ env:
     af-mcp-platform rucio-mcp ami-mcp af-jupyterhub-mcp
     af-filesystem-mcp marketplace claude-session-replays
     zee-one-prompt hmbs-2024-66-rivet
-    servicex-mcp indico-mcp
+    servicex-mcp indico-mcp shannon-ops-agents
 
 jobs:
   build:

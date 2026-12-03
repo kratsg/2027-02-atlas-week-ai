@@ -1,8 +1,8 @@
 # CLAUDE.md — working on this repo
 
-Eleven **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
+Twelve **lightning contributions** (1 minute, **at most three slides each**) by Giordon Stark
 (University of Chicago) for the ATLAS Week AI/ML session, February 2027, "AI/ML common tools /
-infrastructure — Agentic tools" (decks 1–7, 10–11) and "AI/ML in analysis" (decks 8–9). Public; auto-deploys to GitHub Pages
+infrastructure — Agentic tools" (decks 1–7, 10–12) and "AI/ML in analysis" (decks 8–9). Public; auto-deploys to GitHub Pages
 (https://kratsg.github.io/2027-02-atlas-week-ai/). Read `README.md` for the overview and
 `title-abstract.md` for the submitted titles/abstracts.
 
@@ -27,6 +27,7 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 | `hmbs-2024-66-rivet.html` (analysis) | `team`, `result` (cutflow ratio plot), `lessons` |
 | `servicex-mcp.html` | `servicex` (workflow), `design` (verbatim recovery strings), `run` (run modes + status) |
 | `indico-mcp.html` | `indico`, `modes` (three access modes + tests), `status` |
+| `shannon-ops-agents.html` | `shannon` (agents + daily reports), `approve` (draft/approve email, operator playbook), `elwood` |
 
 `index.html` is the landing page (not a deck). If you add or rename a deck, update
 `index.html`, `README.md`, `title-abstract.md` and the `DECKS` list in `deploy.yml`.
@@ -38,7 +39,8 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - Every URL shown on a slide is a link (`target="_blank" rel="noopener"`), except inside
   terminal/code blocks. Check links resolve after changing them.
 - Every slide ends with a byline footer: `Giordon Stark (University of Chicago) · <link>`
-  (indico-mcp also names Gordon Watts and Christian Ohm).
+  (indico-mcp also names Gordon Watts and Christian Ohm; Shannon names Fengping Hu, Rob
+  Gardner and Ilija Vukotic).
 - Slide 1 kicker is `ATLAS Week · AI session · Agentic tools`, with "ATLAS Week" linked to the
   agenda (https://indico.cern.ch/event/1750653/) (or `· AI/ML in analysis` for decks 8–9). Slides 2–3 have **no kicker**
   (no filler kickers).
@@ -57,6 +59,9 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - servicex-mcp: 10 tools in the repo; the live gateway lists 9 (no `servicex_list_transforms`).
 - indico-mcp is presented as its February state (feature complete, on PyPI and conda-forge);
   the multi-user HTTP mode was upstream PRs #9/#10 at the time of writing.
+- Shannon (maniaclab/shannon) is private today and linked on the expectation it is public by
+  February. Elwood is private with an internal-use license: describe it, never link it. Neither
+  deck may show hostnames, Slack ids or channel names, user names or email addresses from them.
 - HMBS-2024-66: this repo is public, so no internal-note content, names, usernames or internal
   URLs. af_usage totals are left out because their 7-day window began before the run.
 - Illustrative prompts are labelled as illustrative; tool names in them are real.

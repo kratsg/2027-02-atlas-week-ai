@@ -1,8 +1,8 @@
 # Titles and abstracts
 
-*[ATLAS Week, February 2027](https://indico.cern.ch/event/1750653/) · AI/ML session · eleven 1-minute contributions, max three slides
-each · Giordon Stark (University of Chicago); 11 is joint with Gordon Watts and Christian Ohm.
-1–7 and 10–11 go under "AI/ML common tools / infrastructure — Agentic tools"; 8–9 go under
+*[ATLAS Week, February 2027](https://indico.cern.ch/event/1750653/) · AI/ML session · twelve 1-minute contributions, max three slides
+each · Giordon Stark (University of Chicago); 11 is joint with Gordon Watts and Christian Ohm,
+12 with Fengping Hu, Rob Gardner and Ilija Vukotic. 1–7 and 10–12 go under "AI/ML common tools / infrastructure — Agentic tools"; 8–9 go under
 "AI/ML in analysis".*
 
 Each abstract is written to stand on its own. Numbers come from the repositories as of
@@ -163,3 +163,19 @@ Tests cover each mode, so changes can't quietly widen or break access. Protected
 flagged so the agent asks before reading them, downloads stay on the configured instance, and a
 read-only flag hides room booking. It isn't ATLAS-specific: LEGEND-1000 is exploring it too. It
 installs with uvx, pixi or from conda-forge, and is MIT licensed.
+
+## 12. Shannon and Elwood: AI agents that help operate the analysis facility, and the knowledge base behind them
+
+Slides: [`shannon-ops-agents.html`](shannon-ops-agents.html) · 1m · Giordon Stark, Fengping Hu, Rob Gardner, Ilija Vukotic
+
+Shannon runs the AI agents that help us operate the UChicago analysis facility and the IRIS-HEP
+SSL clusters. Every day, agents for HTCondor, NFS, Kubernetes and ServiceX check their systems
+read-only and post one short report to the admins' Slack channel, with the details in a thread.
+Each runs in its own sandbox with the network closed by default, and the audit trail stays on the
+host. When the HTCondor agent finds users whose jobs are held for a reason they can fix, it drafts
+them an email but cannot send it: an admin approves it in the thread, and only then does a
+separate agent send it. The operator can steer how those emails read by telling the agent in
+Slack; the instruction is stored word for word and the next run follows it. Each agent is written
+down as a contract that the runtime configuration is generated from, with CI checking for drift,
+so the agents are not tied to one harness. Elwood is the other half: a knowledge base written for
+both people and agents, mostly operations runbooks, to which agents can also propose changes.

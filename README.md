@@ -1,9 +1,10 @@
 # Agentic tools at the UChicago ATLAS Analysis Facility: ATLAS Week AI contributions
 
-Eleven 1-minute contributions (at most three slides each) by Giordon Stark (University of
+Twelve 1-minute contributions (at most three slides each) by Giordon Stark (University of
 Chicago) for the **ATLAS Week AI/ML session, February 2027**, under "AI/ML common tools /
 infrastructure — Agentic tools" and "AI/ML in analysis" (the two marked below). indico-mcp is
-joint with Gordon Watts and Christian Ohm.
+joint with Gordon Watts and Christian Ohm; Shannon/Elwood with Fengping Hu, Rob Gardner
+and Ilija Vukotic.
 
 **▶ View the decks:** https://kratsg.github.io/2027-02-atlas-week-ai/
 
@@ -20,6 +21,7 @@ joint with Gordon Watts and Christian Ohm.
 | [`claude-session-replays.html`](claude-session-replays.html) | Recorded agent sessions as scrollable pages |
 | [`servicex-mcp.html`](servicex-mcp.html) | ServiceX transforms as agent tools |
 | [`indico-mcp.html`](indico-mcp.html) | Indico meetings, material and rooms as agent tools (with Gordon Watts, Christian Ohm) |
+| [`shannon-ops-agents.html`](shannon-ops-agents.html) | Shannon ops agents and the Elwood knowledge base (with Fengping Hu, Rob Gardner, Ilija Vukotic) |
 | [`zee-one-prompt.html`](zee-one-prompt.html) | *AI/ML in analysis:* Z→ee tutorial notebook from one prompt |
 | [`hmbs-2024-66-rivet.html`](hmbs-2024-66-rivet.html) | *AI/ML in analysis:* an agent team writes a Rivet routine for HMBS-2024-66 |
 
@@ -73,4 +75,5 @@ Slides AI-assisted by Claude (Anthropic). Facts come from the project repositori
 [usatlas/marketplace](https://github.com/usatlas/marketplace),
 [kratsg/claude-session-replays](https://github.com/kratsg/claude-session-replays),
 [maniaclab/servicex-mcp](https://github.com/maniaclab/servicex-mcp),
-[cohm/indico-mcp](https://github.com/cohm/indico-mcp).
+[cohm/indico-mcp](https://github.com/cohm/indico-mcp),
+[maniaclab/shannon](https://github.com/maniaclab/shannon).
