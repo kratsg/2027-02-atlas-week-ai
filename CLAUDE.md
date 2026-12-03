@@ -62,6 +62,8 @@ One standalone reveal.js file per contribution, all sharing `styles.css` and `im
 - Shannon (maniaclab/shannon) is private today and linked on the expectation it is public by
   February. Elwood is private with an internal-use license: describe it, never link it. Neither
   deck may show hostnames, Slack ids or channel names, user names or email addresses from them.
+  AEGIS (maniaclab/AEGIS, public) is Ilija Vukotic's separate ADC-ops talk; Shannon points to
+  it rather than covering grid-wide operations.
 - HMBS-2024-66: this repo is public, so no internal-note content, names, usernames or internal
   URLs. af_usage totals are left out because their 7-day window began before the run.
 - Illustrative prompts are labelled as illustrative; tool names in them are real.

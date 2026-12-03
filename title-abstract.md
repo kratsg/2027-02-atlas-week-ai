@@ -178,4 +178,6 @@ separate agent send it. The operator can steer how those emails read by telling 
 Slack; the instruction is stored word for word and the next run follows it. Each agent is written
 down as a contract that the runtime configuration is generated from, with CI checking for drift,
 so the agents are not tied to one harness. Elwood is the other half: a knowledge base written for
-both people and agents, mostly operations runbooks, to which agents can also propose changes.
+both people and agents, mostly operations runbooks, to which agents can also propose changes. Agents
+for grid-wide ATLAS distributed computing operations are covered separately by AEGIS (Ilija
+Vukotic).
